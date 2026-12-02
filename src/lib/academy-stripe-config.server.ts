@@ -1,8 +1,13 @@
 import { accessTermsFor } from "./academy-access-terms.server";
 import { nativeEmailReady } from "./academy-email-transport";
+import {
+  ACADEMY_DIRECT_TICKET_PRICES,
+  ACADEMY_DIRECT_TICKET_TIERS,
+  type AcademyDirectTicketTier,
+} from "./academy-ticket-catalogue";
 
 type Env = Record<string, string | undefined>;
-export type StripeTicketTier = "vault" | "accelerator";
+export type StripeTicketTier = AcademyDirectTicketTier;
 export type StripeTicketTerms = NonNullable<ReturnType<typeof accessTermsFor>>;
 export type StripeTicket = {
   tier: StripeTicketTier;
@@ -12,9 +17,8 @@ export type StripeTicket = {
   summitTerms: StripeTicketTerms;
 };
 
-export const STRIPE_TICKET_TIERS = ["vault", "accelerator"] as const;
-export const isStripeTicketTier = (value: string): value is StripeTicketTier =>
-  value === "vault" || value === "accelerator";
+const isStripeTicketTier = (value: string): value is StripeTicketTier =>
+  ACADEMY_DIRECT_TICKET_TIERS.some((tier) => tier === value);
 export const stripePriceId = (value: unknown): value is string =>
   typeof value === "string" && /^price_[a-zA-Z0-9]{1,100}$/.test(value);
 export const stripeTicketAmount = (value: unknown): value is number =>
@@ -74,23 +78,25 @@ export function stripeCheckoutConfiguration(env: Env = process.env) {
 
 export function stripeCheckoutTicket(tier: string, env: Env = process.env): StripeTicket | null {
   if (!isStripeTicketTier(tier)) return null;
-  const prefix = `ACADEMY_STRIPE_${tier.toUpperCase()}`;
-  const priceId = env[`${prefix}_PRICE_ID`]?.trim();
-  const amount = env[`${prefix}_AMOUNT_CENTS`]?.trim();
-  if (!stripePriceId(priceId) || !amount || !/^\d+$/.test(amount)) return null;
-  const amountCents = Number(amount);
-  if (!stripeTicketAmount(amountCents)) return null;
+  const configuredPrice = (tier: StripeTicketTier) =>
+    env[`ACADEMY_STRIPE_${tier.toUpperCase()}_PRICE_ID`]?.trim();
+  const priceId = configuredPrice(tier);
+  if (!stripePriceId(priceId)) return null;
   // One external Price may only stand for one offer.
-  const otherTier = tier === "vault" ? "ACCELERATOR" : "VAULT";
-  if (priceId === env[`ACADEMY_STRIPE_${otherTier}_PRICE_ID`]?.trim()) return null;
+  if (
+    ACADEMY_DIRECT_TICKET_TIERS.some(
+      (other) => other !== tier && configuredPrice(other) === priceId,
+    )
+  )
+    return null;
   const stripeTermsEnv = {
     ACADEMY_ACCESS_TERMS_JSON: env.ACADEMY_STRIPE_ACCESS_TERMS_JSON,
     ACADEMY_ACCELERATOR_ENDS_AT: env.ACADEMY_STRIPE_ACCELERATOR_ENDS_AT,
   };
-  const summitTerms = accessTermsFor("vault", stripeTermsEnv);
-  const terms = tier === "vault" ? summitTerms : accessTermsFor(tier, stripeTermsEnv);
+  const summitTerms = accessTermsFor(tier === "accelerator" ? "vault" : tier, stripeTermsEnv);
+  const terms = tier === "accelerator" ? accessTermsFor(tier, stripeTermsEnv) : summitTerms;
   if (!terms || !summitTerms) return null;
   if (tier === "accelerator" && Date.parse(terms.programmeEndsAt ?? "") <= Date.now() + 31 * 60_000)
     return null;
-  return { tier, priceId, amountCents, terms, summitTerms };
+  return { tier, priceId, amountCents: ACADEMY_DIRECT_TICKET_PRICES[tier], terms, summitTerms };
 }

@@ -289,12 +289,12 @@ export const SUPPORT_OPTIONS: SupportOption[] = [
     external: true,
   },
   {
-    id: "full-summit",
-    eyebrow: "Five Summit replays",
-    title: "Full Summit",
-    body: "Watch all five sessions and use the playbooks, templates and prompts in the Emerald Vault.",
-    actionLabel: "See Full Summit access",
-    href: "/checkout#full-summit",
+    id: "summit-passes",
+    eyebrow: "Summit replays",
+    title: "Summit passes",
+    body: "Start with the main sessions, add VIP, or get all five sessions and the Emerald Vault.",
+    actionLabel: "Compare Summit passes",
+    href: "/checkout",
   },
   {
     id: "accelerator",

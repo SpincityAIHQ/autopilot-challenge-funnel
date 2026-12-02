@@ -15,6 +15,7 @@ import {
   type StripeTicketTier,
 } from "./academy-stripe-config.server";
 import { consumeRateLimit } from "./rate-limit";
+import { ACADEMY_DIRECT_TICKET_TIERS } from "./academy-ticket-catalogue";
 
 const SOURCE = "spincity-autopilot-ticket-v1";
 const SESSION_ID = /^cs_(live|test)_[a-zA-Z0-9]{1,180}$/;
@@ -29,7 +30,7 @@ const termsSchema = z.object({
 });
 const orderSchema = z.object({
   reference: z.string().uuid(),
-  tier: z.enum(["vault", "accelerator"]),
+  tier: z.enum(ACADEMY_DIRECT_TICKET_TIERS),
   priceId: z.custom<string>(stripePriceId),
   amountCents: z.custom<number>(stripeTicketAmount),
   live: z.boolean(),
@@ -325,7 +326,7 @@ export function evaluateStripeTicket(
     throw new Error("STRIPE_PAYMENT_NOT_VERIFIED");
   const priority = { PAID: 0, PARTIALLY_REFUNDED: 1, DISPUTED: 2, REFUNDED: 3 }[status];
   const terms: Partial<Record<StripeTicketTier, StripeTicketTerms>> = {
-    vault: signed.summit,
+    [signed.tier === "accelerator" ? "vault" : signed.tier]: signed.summit,
     ...(signed.accelerator ? { accelerator: signed.accelerator } : {}),
   };
   return {

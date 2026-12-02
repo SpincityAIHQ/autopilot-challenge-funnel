@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
+import { ACADEMY_DIRECT_TICKET_PRICES } from "../lib/academy-ticket-catalogue";
 
 const checkout = readFileSync("src/routes/checkout.tsx", "utf8");
 const vipUpgrade = readFileSync("src/routes/offer/vip-upgrade.tsx", "utf8");
@@ -7,17 +8,22 @@ const vault = readFileSync("src/routes/offer/implementation-vault.tsx", "utf8");
 const intensive = readFileSync("src/routes/strategy-intensive.tsx", "utf8");
 
 describe("direct checkout offer selection", () => {
-  it("limits the buyer to the Full Summit or Accelerator offer", () => {
-    expect(checkout).toContain('tier: "vault"');
-    expect(checkout).toContain('tier: "accelerator"');
-    expect(checkout).not.toContain('tier: "ga"');
-    expect(checkout).not.toContain('tier: "vip"');
+  it("limits the buyer to one of the four defined offers", () => {
+    for (const tier of ["ga", "vip", "vault", "accelerator"]) {
+      expect(checkout).toContain(`tier: "${tier}"`);
+    }
     expect(checkout).not.toContain('name="tier"');
   });
 
-  it("displays server-configured one-time prices and hides unavailable handoffs", () => {
+  it("displays the approved one-time catalogue and hides unavailable handoffs", () => {
+    expect(ACADEMY_DIRECT_TICKET_PRICES).toEqual({
+      ga: 2200,
+      vip: 9700,
+      vault: 29700,
+      accelerator: 400000,
+    });
     expect(checkout).toContain("academyStripeOffers()");
-    expect(checkout).toContain("formatUsd(offer.amountCents)");
+    expect(checkout).toContain("formatUsd(ACADEMY_DIRECT_TICKET_PRICES[details.tier])");
     expect(checkout).toContain("USD · one-time");
     expect(checkout).toContain("{purchasable ?");
     expect(checkout).toContain("Checkout is currently unavailable");

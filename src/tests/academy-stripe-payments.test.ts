@@ -11,6 +11,10 @@ import {
   stripeCheckoutConfiguration,
   stripeCheckoutTicket,
 } from "@/lib/academy-stripe-config.server";
+import {
+  ACADEMY_DIRECT_TICKET_TIERS,
+  type AcademyDirectTicketTier,
+} from "@/lib/academy-ticket-catalogue";
 
 const terms = { starts: "redemption", hours: 72, version: "fixture-1" };
 const env = {
@@ -21,12 +25,14 @@ const env = {
   ACADEMY_STRIPE_WEBHOOK_SECRET: "whsec_testfixtureonly1234567890",
   ACADEMY_STRIPE_TICKET_SECRET: "fixture-ticket-secret-for-tests-only",
   RATE_LIMIT_HMAC_SECRET: "fixture-rate-limit-key",
+  ACADEMY_STRIPE_GA_PRICE_ID: "price_gaFixture",
+  ACADEMY_STRIPE_VIP_PRICE_ID: "price_vipFixture",
   ACADEMY_STRIPE_VAULT_PRICE_ID: "price_vaultFixture",
-  ACADEMY_STRIPE_VAULT_AMOUNT_CENTS: "9000",
   ACADEMY_STRIPE_ACCELERATOR_PRICE_ID: "price_acceleratorFixture",
-  ACADEMY_STRIPE_ACCELERATOR_AMOUNT_CENTS: "90000",
   ACADEMY_STRIPE_ACCELERATOR_ENDS_AT: "2099-01-01T00:00:00Z",
   ACADEMY_STRIPE_ACCESS_TERMS_JSON: JSON.stringify({
+    ga: { ...terms, hours: 24 },
+    vip: { ...terms, hours: 36 },
     vault: terms,
     accelerator: { ...terms, hours: 48 },
   }),
@@ -34,7 +40,7 @@ const env = {
 const reference = "12a45d75-30cf-4638-b42d-0aa240173cb6";
 const noDispute = { data: [], has_more: false };
 
-function fixtures(tier: "vault" | "accelerator" = "accelerator") {
+function fixtures(tier: AcademyDirectTicketTier = "accelerator") {
   const sandbox = stripeCheckoutConfiguration(env)!;
   const config = { ...sandbox, live: true, secretKey: "sk_live_fixture" };
   const ticket = stripeCheckoutTicket(tier, env)!;
@@ -104,18 +110,21 @@ describe("direct Stripe checkout configuration", () => {
   });
 
   it("offers only explicit one-time tiers and isolates Stripe terms from older providers", () => {
-    expect(stripeCheckoutTicket("ga", env)).toBeNull();
-    expect(stripeCheckoutTicket("vip", env)).toBeNull();
+    expect(
+      ACADEMY_DIRECT_TICKET_TIERS.map((tier) => stripeCheckoutTicket(tier, env)?.amountCents),
+    ).toEqual([2_200, 9_700, 29_700, 400_000]);
+    expect(stripeCheckoutTicket("free", env)).toBeNull();
     const legacyOnly = {
       ...env,
       ACADEMY_STRIPE_ACCESS_TERMS_JSON: undefined,
       ACADEMY_ACCESS_TERMS_JSON: JSON.stringify({ vault: terms }),
     };
-    expect(stripeCheckoutTicket("vault", legacyOnly)).toBeNull();
+    for (const tier of ACADEMY_DIRECT_TICKET_TIERS)
+      expect(stripeCheckoutTicket(tier, legacyOnly)).toBeNull();
     expect(
       stripeCheckoutTicket("vault", {
         ...env,
-        ACADEMY_STRIPE_ACCELERATOR_PRICE_ID: env.ACADEMY_STRIPE_VAULT_PRICE_ID,
+        ACADEMY_STRIPE_VIP_PRICE_ID: env.ACADEMY_STRIPE_VAULT_PRICE_ID,
       }),
     ).toBeNull();
     expect(
@@ -124,6 +133,12 @@ describe("direct Stripe checkout configuration", () => {
         ACADEMY_STRIPE_ACCELERATOR_ENDS_AT: "2000-01-01T00:00:00Z",
       }),
     ).toBeNull();
+    expect(
+      stripeCheckoutTicket("ga", {
+        ...env,
+        ACADEMY_STRIPE_ACCESS_TERMS_JSON: JSON.stringify({ ga: terms }),
+      })?.terms.hours,
+    ).toBe(72);
     expect(stripeCheckoutTicket("accelerator", env)?.summitTerms.hours).toBe(72);
   });
 });
@@ -201,22 +216,22 @@ describe("Stripe webhook signing and payment authority", () => {
     );
   });
 
-  it("assigns Full Summit alone or both bundle tiers on one verified one-time charge", () => {
-    for (const tier of ["vault", "accelerator"] as const) {
-      const { config, session, lineItems, payment, charge } = fixtures(tier);
+  it("assigns the purchased Summit tier or both bundle tiers on one verified one-time charge", () => {
+    for (const tier of ACADEMY_DIRECT_TICKET_TIERS) {
+      const { config, ticket, session, lineItems, payment, charge } = fixtures(tier);
       const order = evaluateStripeTicket(session, lineItems, payment, charge, noDispute, config);
       expect(order.email).toBe("buyer@example.test");
       expect(order.status).toBe("PAID");
       expect(order.lines.map((line) => [line.tier, line.active])).toEqual(
-        tier === "vault"
-          ? [["vault", true]]
-          : [
+        tier === "accelerator"
+          ? [
               ["vault", true],
               ["accelerator", true],
-            ],
+            ]
+          : [[tier, true]],
       );
-      expect(order.terms.vault?.hours).toBe(72);
-      if (tier === "accelerator") expect(order.terms.accelerator?.hours).toBe(48);
+      expect(order.terms[tier]?.hours).toBe(ticket.terms.hours);
+      if (tier === "accelerator") expect(order.terms.vault?.hours).toBe(72);
     }
   });
 

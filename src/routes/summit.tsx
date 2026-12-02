@@ -71,6 +71,7 @@ function Summit() {
           {lessons.map((l, i) => {
             const unlocked = current ? tierAllows(current.grants, l.tier) : false;
             const connected = catalogue ? catalogue.connected.includes(l.id) : true;
+            const minimumTicket = l.tier === "ga" ? "General Admission" : l.tier === "vip" ? "Summit + VIP" : "Full Summit";
             return (
               <article className="academy-card" key={l.id} data-locked={!unlocked}>
                 <span className="academy-number">
@@ -83,7 +84,7 @@ function Summit() {
                     ? connected
                       ? "Ready to watch."
                       : "Recording not connected yet."
-                    : "Included with Full Summit access."}
+                    : `Requires ${minimumTicket} or higher.`}
                 </p>
                 <a
                   className={`academy-button ${unlocked ? "" : "academy-button-secondary"}`}

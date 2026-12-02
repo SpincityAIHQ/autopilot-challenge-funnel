@@ -77,17 +77,17 @@ function ReserveVaultPage() {
         <div className="mt-5 space-y-10">
           <RevealOnView delayMs={160}>
             <section className="reserve-card--vault p-6 sm:p-8">
-              <p className="reserve-eyebrow reserve-gold-text">Full Summit access</p>
+              <p className="reserve-eyebrow reserve-gold-text">Summit + VIP or Full Summit</p>
               <p className="mt-4 reserve-body-lg">
-                Watch the main Summit sessions, both VIP rooms and the Day 3 Emerald intensive.
-                Full Summit access also opens the Emerald Vault.
+                Summit + VIP opens the main recordings and both VIP rooms. Compare all four access
+                options to see what each ticket includes.
               </p>
               <a
-                href="/checkout#full-summit"
+                href="/checkout#vip"
                 onClick={recordVaultReservation}
                 className="reserve-cta-primary mt-5 block w-full rounded-xl py-4 text-center reserve-body-lg"
               >
-                See Full Summit access
+                Compare Summit access
               </a>
               <p className="mt-3 text-center reserve-note-15" style={{ opacity: 0.7 }}>
                 Already purchased? <a className="underline" href="/redeem">Activate your ticket</a>.

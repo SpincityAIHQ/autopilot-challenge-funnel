@@ -5,6 +5,7 @@ import { AcademyFrame } from "@/components/AcademyFrame";
 import { useQaReviewMode } from "@/hooks/use-qa-review";
 import { SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER } from "@/lib/academy";
 import { academyJoinHref } from "@/lib/academy-navigation";
+import { ACADEMY_DIRECT_TICKET_PRICES } from "@/lib/academy-ticket-catalogue";
 import { applyReserveNoStoreHeaders } from "@/lib/reserve-headers";
 
 const searchSchema = z.object({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/checkout")({
       { title: "Summit & Accelerator Access | AI AutoPilot" },
       {
         name: "description",
-        content: "Get the full AI AutoPilot Summit, Emerald Vault, and Accelerator classroom.",
+        content: "Compare General Admission, Summit + VIP, Full Summit and Accelerator access.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -36,13 +37,23 @@ export const Route = createFileRoute("/checkout")({
 
 const OFFER_DETAILS = [
   {
+    tier: "ga",
+    id: "ga",
+    name: "General Admission",
+    includes: ["Day 1 and Day 2 main Summit recordings", "Lesson notes and activity sheets"],
+  },
+  {
+    tier: "vip",
+    id: "vip",
+    name: "Summit + VIP",
+    includes: ["Both main Summit recordings", "Both recorded VIP after-hours rooms"],
+  },
+  {
     tier: "vault",
     id: "full-summit",
-    name: "Full Summit",
-    summary: "Learn how to put repeatable work on autopilot and build your first AI team.",
+    name: "Full Summit + Emerald Vault",
     includes: [
       "All five Summit recordings, including both VIP rooms and the Day 3 Emerald intensive",
-      "Lesson notes, activity sheets and Thoth, your AI tutor",
       "Emerald Vault templates, playbooks and tools",
     ],
   },
@@ -50,7 +61,6 @@ const OFFER_DETAILS = [
     tier: "accelerator",
     id: "accelerator",
     name: "Autopilot Accelerator",
-    summary: "Go deeper with the Accelerator classroom and its practical business builds.",
     includes: [
       "Everything in Full Summit, including the Emerald Vault",
       "Accelerator class replays and activity sheets",
@@ -93,6 +103,9 @@ function Checkout() {
   const offers = Route.useLoaderData();
   const { status } = Route.useSearch();
   const qaReview = useQaReviewMode();
+  const checkoutAvailable = Object.values(offers).some(
+    (offer) => offer && (!qaReview || offer.testMode),
+  );
 
   return (
     <AcademyFrame>
@@ -100,13 +113,18 @@ function Checkout() {
         <div className="academy-section-heading">
           <h1>Choose your AI AutoPilot access</h1>
           <p className="academy-lead">
-            Get the complete Summit replays and Emerald Vault, or add the Accelerator classroom.
+            Start with the main Summit replays or get VIP, Emerald Vault, and Accelerator access.
           </p>
         </div>
 
         {status ? (
           <p role="status" className="academy-status mb-6">
             {STATUS_MESSAGES[status]}
+          </p>
+        ) : null}
+        {!checkoutAvailable && !status ? (
+          <p role="status" className="academy-status mb-6">
+            Checkout is currently unavailable.
           </p>
         ) : null}
 
@@ -122,12 +140,10 @@ function Checkout() {
                 aria-labelledby={`${details.id}-title`}
               >
                 <h2 id={`${details.id}-title`}>{details.name}</h2>
-                {offer ? (
-                  <p className="academy-price">
-                    {formatUsd(offer.amountCents)} <small>USD · one-time</small>
-                  </p>
-                ) : null}
-                <p>{details.summary}</p>
+                <p className="academy-price">
+                  {formatUsd(ACADEMY_DIRECT_TICKET_PRICES[details.tier])}{" "}
+                  <small>USD · one-time</small>
+                </p>
                 <ul className="list-disc space-y-2 pl-5">
                   {details.includes.map((item) => (
                     <li key={item}>{item}</li>
@@ -135,9 +151,7 @@ function Checkout() {
                 </ul>
                 {offer ? (
                   <p className="academy-muted">
-                    {duration(offer.accessHours)} of{" "}
-                    {details.tier === "accelerator" ? "Accelerator" : "Full Summit"} access after
-                    activation
+                    {duration(offer.accessHours)} of access after activation
                     {offer.programmeEndsAt
                       ? `, through ${cutoffFormat.format(new Date(offer.programmeEndsAt))} Eastern at the latest`
                       : ""}
@@ -180,11 +194,11 @@ function Checkout() {
                       Continue to {offer.testMode ? "test" : "secure"} checkout
                     </button>
                   </form>
-                ) : (
+                ) : checkoutAvailable ? (
                   <p className="academy-muted">
                     Checkout is currently unavailable for this option.
                   </p>
-                )}
+                ) : null}
               </article>
             );
           })}

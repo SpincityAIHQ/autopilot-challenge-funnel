@@ -60,7 +60,7 @@ export async function academyStripeOwnerSession() {
 export async function academyStripeOffers(env: Record<string, string | undefined> = process.env) {
   const config = stripeCheckoutConfiguration(env);
   if (!config || (!config.live && !(await academyStripeOwnerSession())))
-    return { vault: null, accelerator: null };
+    return { ga: null, vip: null, vault: null, accelerator: null };
   const testMode = !config.live;
   function offer(tier: StripeTicketTier): AcademyStripeOffer | null {
     const ticket = stripeCheckoutTicket(tier, env);
@@ -74,5 +74,10 @@ export async function academyStripeOffers(env: Record<string, string | undefined
       testMode,
     };
   }
-  return { vault: offer("vault"), accelerator: offer("accelerator") };
+  return {
+    ga: offer("ga"),
+    vip: offer("vip"),
+    vault: offer("vault"),
+    accelerator: offer("accelerator"),
+  };
 }

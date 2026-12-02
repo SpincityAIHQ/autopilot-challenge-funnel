@@ -199,9 +199,10 @@ describe("reserve funnel — copy, config, tokens, and headers", () => {
     expect(readReserveVip().includes("August 29-30")).toBe(true);
   });
   it("links both existing reservation pages to current access without showing legacy prices", () => {
+    expect(readReserveVip()).toContain('href="/checkout#ga"');
+    expect(readReserveVault()).toContain('href="/checkout#vip"');
     for (const src of [readReserveVip(), readReserveVault()]) {
       expect(src).not.toMatch(/\$\d/);
-      expect(src).toContain('href="/checkout#full-summit"');
       expect(src).toContain('href="/redeem"');
       expect(src).not.toContain("Skool");
       expect(src).not.toContain("resolveReserveCheckoutUrl");

@@ -65,9 +65,11 @@ describe("video-first conversion order", () => {
 });
 
 describe("direct Summit checkout", () => {
-  it("offers both tiers and preserves existing activation and free training", () => {
+  it("offers all four tiers and preserves existing activation and free training", () => {
     expect(LANDING).toContain('href="/checkout"');
-    expect(CHECKOUT).toContain('name: "Full Summit"');
+    expect(CHECKOUT).toContain('name: "General Admission"');
+    expect(CHECKOUT).toContain('name: "Summit + VIP"');
+    expect(CHECKOUT).toContain('name: "Full Summit + Emerald Vault"');
     expect(CHECKOUT).toContain('name: "Autopilot Accelerator"');
     expect(CHECKOUT).toContain('href="/redeem"');
     expect(CHECKOUT).toContain('academyJoinHref("/class")');

@@ -46,7 +46,7 @@ describe("direct checkout and legacy links", () => {
     for (const tier of ["ga", "vip", "vault", "accelerator"]) {
       expect(academyCheckoutUrl(tier)).toBeNull();
     }
-    expect(await academyStripeOffers({})).toEqual({ vault: null, accelerator: null });
+    expect(await academyStripeOffers({})).toEqual({ ga: null, vip: null, vault: null, accelerator: null });
   });
 
   it("sends the legacy checkout route back to the Summit", () => {
@@ -60,13 +60,13 @@ describe("direct checkout and legacy links", () => {
     expect(SUMMIT_OFFERS.every((o) => !o.url.includes("checkout"))).toBe(true);
   });
 
-  it("links both paid offers to the app checkout and keeps the community link optional", () => {
+  it("links to the app checkout for paid offers and keeps the community link optional", () => {
     expect(SUPPORT_OPTIONS.length).toBe(4);
     expect(SUPPORT_OPTIONS.filter((o) => o.href.includes("skool.com")).map((o) => o.id)).toEqual([
       "community",
     ]);
     expect(SUPPORT_OPTIONS.filter((o) => o.href.startsWith("sms:")).length).toBe(1);
-    expect(SUPPORT_OPTIONS.find((o) => o.id === "full-summit")?.href).toBe("/checkout#full-summit");
+    expect(SUPPORT_OPTIONS.find((o) => o.id === "summit-passes")?.href).toBe("/checkout");
     expect(SUPPORT_OPTIONS.find((o) => o.id === "accelerator")?.href).toBe("/checkout#accelerator");
     expect(SUPPORT_OPTIONS.some((o) => o.id === "donate")).toBe(false);
     expect(SUPPORT_TEXT_NUMBER).toBe("510-747-5291");
