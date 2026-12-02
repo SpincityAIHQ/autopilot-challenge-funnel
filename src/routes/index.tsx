@@ -49,6 +49,9 @@ function Home() {
             <a className="academy-button" href={academyJoinHref("/class")}>
               Start my free training
             </a>
+            <a className="academy-button academy-button-secondary" href="/checkout">
+              See Summit and Accelerator access
+            </a>
           </div>
           <p className="academy-muted">
             Free account · Save your progress · Explore the Summit when you are ready

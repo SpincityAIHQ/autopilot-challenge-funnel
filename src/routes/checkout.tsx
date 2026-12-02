@@ -1,122 +1,220 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { FunnelVideoSlot } from "@/components/FunnelVideoSlot";
-import { TestimonialSection } from "@/components/TestimonialSection";
+import { AcademyFrame } from "@/components/AcademyFrame";
 import { useQaReviewMode } from "@/hooks/use-qa-review";
-import { getCommasConfig } from "@/lib/challenge-config";
-import { SUPPORT_TEXT_NUMBER } from "@/lib/academy";
-import { TIER_MAP } from "@/lib/tiers";
+import { SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER } from "@/lib/academy";
+import { academyJoinHref } from "@/lib/academy-navigation";
+import { applyReserveNoStoreHeaders } from "@/lib/reserve-headers";
 
 const searchSchema = z.object({
-  tier: z.string().optional(),
-  qaStage: z.string().optional(),
+  status: z.enum(["canceled", "policy", "unavailable"]).optional().catch(undefined),
+});
+
+const getOffers = createServerFn({ method: "GET" }).handler(async () => {
+  await applyReserveNoStoreHeaders();
+  const { academyStripeOffers } = await import("@/lib/academy-checkout.server");
+  return academyStripeOffers();
 });
 
 export const Route = createFileRoute("/checkout")({
   validateSearch: (input) => searchSchema.parse(input),
+  loader: () => getOffers(),
   head: () => ({
     meta: [
-      { title: "Reserve My Seat — AI AutoPilot 2-Day Summit" },
+      { title: "Summit & Accelerator Access | AI AutoPilot" },
       {
         name: "description",
-        content:
-          "Join the AI AutoPilot 2-Day Summit live Saturday, August 29 and Sunday, August 30 from 11:00 AM–4:00 PM Eastern.",
+        content: "Get the full AI AutoPilot Summit, Emerald Vault, and Accelerator classroom.",
       },
       { name: "robots", content: "noindex" },
-      { property: "og:url", content: "/checkout" },
     ],
     links: [{ rel: "canonical", href: "/checkout" }],
   }),
   component: Checkout,
 });
 
+const OFFER_DETAILS = [
+  {
+    tier: "vault",
+    id: "full-summit",
+    name: "Full Summit",
+    summary: "Learn how to put repeatable work on autopilot and build your first AI team.",
+    includes: [
+      "All five Summit recordings, including both VIP rooms and the Day 3 Emerald intensive",
+      "Lesson notes, activity sheets and Thoth, your AI tutor",
+      "Emerald Vault templates, playbooks and tools",
+    ],
+  },
+  {
+    tier: "accelerator",
+    id: "accelerator",
+    name: "Autopilot Accelerator",
+    summary: "Go deeper with the Accelerator classroom and its practical business builds.",
+    includes: [
+      "Everything in Full Summit, including the Emerald Vault",
+      "Accelerator class replays and activity sheets",
+      "Your personal lesson checklist and progress tracker",
+    ],
+  },
+] as const;
+
+const STATUS_MESSAGES = {
+  canceled: "You returned from checkout. If you already paid, check your inbox for access.",
+  policy: "Review and accept the policies before continuing to secure checkout.",
+  unavailable: "Secure checkout could not open. Try again in a moment or contact support.",
+};
+
+function formatUsd(amountCents: number) {
+  const digits = amountCents % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(amountCents / 100);
+}
+
+function duration(hours: number) {
+  if (hours % 24 === 0) {
+    const days = hours / 24;
+    return `${days} ${days === 1 ? "day" : "days"}`;
+  }
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+const cutoffFormat = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "America/New_York",
+});
+
 function Checkout() {
-  const cfg = useMemo(() => getCommasConfig(), []);
-  const ticket = TIER_MAP.ga;
+  const offers = Route.useLoaderData();
+  const { status } = Route.useSearch();
   const qaReview = useQaReviewMode();
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12">
-      <p className="eyebrow">SpinCityHQ &amp; NuAmenti present · AI AutoPilot 2-Day Summit</p>
-      <h1 className="mt-3 font-display text-2xl text-foreground sm:text-3xl">
-        The Summit is included with membership
-      </h1>
+    <AcademyFrame>
+      <section className="academy-section">
+        <div className="academy-section-heading">
+          <h1>Choose your AI AutoPilot access</h1>
+          <p className="academy-lead">
+            Get the complete Summit replays and Emerald Vault, or add the Accelerator classroom.
+          </p>
+        </div>
 
-      <FunnelVideoSlot
-        url={cfg.sectionVideos.checkout}
-        label="Watch before you start"
-        envKey="VITE_SUMMIT_VIDEO_CHECKOUT"
-        className="mt-7"
-      />
-
-      <section className="mt-5 rounded-md border border-[color:var(--gold)] bg-[color:var(--surface)] p-4 sm:p-5">
-        <a
-          href="/join?mode=signup&next=%2Flearn"
-          className="inline-flex w-full items-center justify-center rounded-md bg-primary px-5 py-3.5 font-heading text-base font-semibold text-primary-foreground transition hover:opacity-90"
-        >
-          Create my free account
-        </a>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          Nothing is sold here. Membership is handled in our Skool community: the Summit membership opens the
-          whole Summit, the Accelerator membership adds the classroom. Sign in with the same email and everything
-          opens. Questions? Text {SUPPORT_TEXT_NUMBER}.
-        </p>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          By creating an account you agree to the{" "}
-          <Link to="/terms" className="underline hover:text-foreground">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link to="/privacy" className="underline hover:text-foreground">
-            Privacy Policy
-          </Link>
-          .
-        </p>
-        {qaReview ? (
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            Owner preview: payments are disabled everywhere.
+        {status ? (
+          <p role="status" className="academy-status mb-6">
+            {STATUS_MESSAGES[status]}
           </p>
         ) : null}
-      </section>
 
-      <p className="mt-5 text-sm text-muted-foreground">
-        Saturday, August 29 and Sunday, August 30 · 11:00 AM–4:00 PM Eastern · live online. The room
-        opens at 10:45 AM both days.
-      </p>
+        <div className="academy-two">
+          {OFFER_DETAILS.map((details) => {
+            const offer = offers[details.tier];
+            const purchasable = offer && (!qaReview || offer.testMode);
+            return (
+              <article
+                className={`academy-card academy-offer scroll-mt-24 ${details.tier === "accelerator" ? "academy-card-featured" : ""}`}
+                key={details.tier}
+                id={details.id}
+                aria-labelledby={`${details.id}-title`}
+              >
+                <h2 id={`${details.id}-title`}>{details.name}</h2>
+                {offer ? (
+                  <p className="academy-price">
+                    {formatUsd(offer.amountCents)} <small>USD · one-time</small>
+                  </p>
+                ) : null}
+                <p>{details.summary}</p>
+                <ul className="list-disc space-y-2 pl-5">
+                  {details.includes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                {offer ? (
+                  <p className="academy-muted">
+                    {duration(offer.accessHours)} of{" "}
+                    {details.tier === "accelerator" ? "Accelerator" : "Full Summit"} access after
+                    activation
+                    {offer.programmeEndsAt
+                      ? `, through ${cutoffFormat.format(new Date(offer.programmeEndsAt))} Eastern at the latest`
+                      : ""}
+                    .
+                    {details.tier === "accelerator"
+                      ? ` Your included Summit and Vault access lasts ${duration(offer.summitAccessHours)} after activation.`
+                      : ""}
+                  </p>
+                ) : null}
 
-      <section className="mt-8 surface-raised p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-heading text-lg text-foreground">{ticket.name}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{ticket.headline}</p>
-          </div>
-          <p className="font-display text-2xl text-[color:var(--gold)]">With membership</p>
+                {purchasable ? (
+                  <form
+                    method="post"
+                    action={`/api/public/checkout/${details.tier}`}
+                    className="mt-auto w-full pt-5"
+                  >
+                    <label className="mb-4 flex items-start gap-3 text-sm">
+                      <input
+                        type="checkbox"
+                        name="acceptedPolicies"
+                        required
+                        className="mt-1 size-4 shrink-0"
+                      />
+                      <span>
+                        I agree to the{" "}
+                        <Link to="/terms" className="underline">
+                          terms
+                        </Link>{" "}
+                        and{" "}
+                        <Link to="/refund-policy" className="underline">
+                          refund policy
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {offer.testMode ? (
+                      <p className="academy-muted mb-3">Test checkout. No real charge.</p>
+                    ) : null}
+                    <button className="academy-button" type="submit">
+                      Continue to {offer.testMode ? "test" : "secure"} checkout
+                    </button>
+                  </form>
+                ) : (
+                  <p className="academy-muted">
+                    Checkout is currently unavailable for this option.
+                  </p>
+                )}
+              </article>
+            );
+          })}
         </div>
-        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-          {ticket.bullets.map((bullet) => (
-            <li key={bullet}>· {bullet}</li>
-          ))}
-        </ul>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Deeper build support is offered one step at a time only after each earlier purchase is
-          confirmed.
-        </p>
-      </section>
 
-      <section className="mt-6 surface-raised p-6">
-        <h2 className="font-heading text-lg text-foreground">How communication works</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Create a free account and NuAmenti sends your access, calendar links, preparation steps
-          and resources. No payment is taken anywhere on this site.
-        </p>
-      </section>
+        <div className="academy-callout academy-card academy-card-gold">
+          <div>
+            <h2>Open your purchase</h2>
+            <p>
+              After payment is confirmed, check your inbox for an access email. Sign in with the
+              email you used at checkout, then activate your purchased lessons.
+            </p>
+          </div>
+          <a className="academy-button academy-button-secondary" href="/redeem">
+            Activate my access
+          </a>
+        </div>
 
-      <TestimonialSection
-        page="checkout"
-        eyebrow="From the family"
-        heading="Why people reserved a seat"
-      />
-    </main>
+        <div className="academy-actions">
+          <a className="academy-text-button" href={academyJoinHref("/class")}>
+            Start the free training
+          </a>
+          <Link to="/privacy" className="academy-text-button">
+            Privacy
+          </Link>
+          <a className="academy-text-button" href={SUPPORT_TEXT_HREF}>
+            Text support at {SUPPORT_TEXT_NUMBER}
+          </a>
+        </div>
+      </section>
+    </AcademyFrame>
   );
 }

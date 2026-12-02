@@ -53,15 +53,6 @@ describe("video-first conversion order", () => {
     expect(supportingCopy).toBeGreaterThan(form);
   });
 
-  it("puts the free account button immediately after the checkout video", () => {
-    const video = CHECKOUT.indexOf("<FunnelVideoSlot");
-    const button = CHECKOUT.indexOf("Create my free account", video);
-    const details = CHECKOUT.indexOf("How communication works", button);
-    expect(video).toBeGreaterThan(-1);
-    expect(button).toBeGreaterThan(video);
-    expect(details).toBeGreaterThan(button);
-  });
-
   it("puts every email-recovery upgrade action below its video", () => {
     for (const source of [VIP, VAULT, INTENSIVE]) {
       const video = source.indexOf("<FunnelVideoSlot");
@@ -73,11 +64,13 @@ describe("video-first conversion order", () => {
   });
 });
 
-describe("checkout page sells nothing", () => {
-  it("offers a free account instead of any payment handoff", () => {
-    expect(CHECKOUT).toContain("Create my free account");
-    expect(CHECKOUT).not.toContain("resolveCheckoutUrl");
-    expect(CHECKOUT).not.toContain("isHandoffAllowed");
-    expect(CHECKOUT).not.toContain("formatUsd");
+describe("direct Summit checkout", () => {
+  it("offers both tiers and preserves existing activation and free training", () => {
+    expect(LANDING).toContain('href="/checkout"');
+    expect(CHECKOUT).toContain('name: "Full Summit"');
+    expect(CHECKOUT).toContain('name: "Autopilot Accelerator"');
+    expect(CHECKOUT).toContain('href="/redeem"');
+    expect(CHECKOUT).toContain('academyJoinHref("/class")');
+    expect(CHECKOUT).not.toContain("Skool");
   });
 });

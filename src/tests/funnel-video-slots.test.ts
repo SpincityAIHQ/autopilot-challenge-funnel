@@ -5,7 +5,6 @@ const COMPONENT = readFileSync("src/components/FunnelVideoSlot.tsx", "utf8");
 const VIDEO_SLOT = readFileSync("src/components/VideoSlot.tsx", "utf8");
 const LANDING = readFileSync("src/routes/index.tsx", "utf8");
 const LANDING_FORM = readFileSync("src/components/reserve/LandingReservationForm.tsx", "utf8");
-const CHECKOUT = readFileSync("src/routes/checkout.tsx", "utf8");
 const CONFIRMED = readFileSync("src/routes/confirmed.tsx", "utf8");
 const VIP = readFileSync("src/routes/offer/vip-upgrade.tsx", "utf8");
 const VAULT = readFileSync("src/routes/offer/implementation-vault.tsx", "utf8");
@@ -17,7 +16,6 @@ const RESERVE_VAULT = readFileSync("src/routes/reserve/vault.tsx", "utf8");
 const CONFIG = readFileSync("src/lib/challenge-config.ts", "utf8");
 
 const ROUTES = [
-  CHECKOUT,
   CONFIRMED,
   VIP,
   VAULT,

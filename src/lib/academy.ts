@@ -229,11 +229,7 @@ export const LESSONS: LessonMeta[] = [
 export function lessonHref(id: string) {
   return id === "free-webinar" ? "/class" : `/lesson/${id}`;
 }
-/**
- * Nothing is sold in this app. Membership is bought inside the Skool community
- * and the app simply opens for a member. Prices stay 0 here so no page can
- * render a checkout price, and every link points at a page or at Skool.
- */
+/** Lesson groupings for existing tickets. Direct checkout has its own server catalog. */
 export const SUMMIT_OFFERS = [
   {
     tier: "ga",
@@ -264,34 +260,20 @@ export const ACCELERATOR_OFFER = {
   tier: "accelerator",
   name: "Autopilot Accelerator",
   price: 0,
-  label: "Guided implementation",
+  label: "Accelerator classroom",
   includes:
-    "September–December 2026 group build rooms, every day's replay, live AI Spin avatar and 1-on-1 time with SpinCity",
+    "Full Summit, Emerald Vault and the Accelerator classroom with its published replays and build resources",
   url: "/accelerator",
 } as const;
 export const COMMUNITY_URL = "https://www.skool.com/the-ascended-masters/about?ref=ce11d00bd3994b97bfd25e10976d9f0b";
-/** Membership is handled in Skool; both paid tiers are joined from the same community. */
-export const SKOOL_SUMMIT_URL = COMMUNITY_URL;
-export const SKOOL_ACCELERATOR_URL = COMMUNITY_URL;
-export const MEMBERSHIP_SUMMIT_PRICE = "$97/month or $567/year";
-export const MEMBERSHIP_ACCELERATOR_PRICE = "$555/month or $2,000/year";
-/** Tier names as they appear in Skool. */
-export const MEMBERSHIP_SUMMIT_NAME = "Premium";
-export const MEMBERSHIP_ACCELERATOR_NAME = "VIP";
-
 /** One text line for Accelerator questions and 1-on-1 interest. */
 export const SUPPORT_TEXT_NUMBER = "510-747-5291";
 export const SUPPORT_TEXT_HREF = "sms:+15107475291";
-/** Shown wherever tickets used to be sold. */
-export const MEMBERSHIP_NOTICE = `The whole Summit is included with the ${MEMBERSHIP_SUMMIT_NAME} membership (${MEMBERSHIP_SUMMIT_PRICE}) in our Skool community. Join there, then sign in here with the same email and everything opens.`;
-/** Back-compat name used by pages that used to show the free-week banner. */
-export const OPEN_ACCESS_NOTICE = MEMBERSHIP_NOTICE;
 export type SupportOption = {
   id: string;
   eyebrow: string;
   title: string;
   body: string;
-  bullets?: string[];
   actionLabel: string;
   href: string;
   external?: boolean;
@@ -299,39 +281,28 @@ export type SupportOption = {
 export const SUPPORT_OPTIONS: SupportOption[] = [
   {
     id: "community",
-    eyebrow: "Standard · Free to join",
-    title: "Free community and free training",
-    body: "Join free, then step up whenever you are ready.",
-    bullets: ["Thursday classes live", "Weekly worksheet", "1 MasterClass recording and workbook"],
+    eyebrow: "Community",
+    title: "Ai.scended Masters",
+    body: "Meet other builders and see what the community is working on.",
     actionLabel: "Open the community",
     href: COMMUNITY_URL,
     external: true,
   },
   {
-    id: "summit-membership",
-    eyebrow: `${MEMBERSHIP_SUMMIT_NAME} · ${MEMBERSHIP_SUMMIT_PRICE}`,
-    title: "Full Summit app access",
-    body: "Day 1, Day 2, both VIP rooms, the Emerald intensive and the Vault all open here.",
-    bullets: [
-      "Everything in Standard",
-      "Affiliate training and growth with Spin",
-      "Sunday weekly set-up classes",
-      "SpinCity connect",
-      "The B.AI.NK — all recorded MasterClasses",
-    ],
-    actionLabel: "Join in Skool",
-    href: SKOOL_SUMMIT_URL,
-    external: true,
+    id: "full-summit",
+    eyebrow: "Five Summit replays",
+    title: "Full Summit",
+    body: "Watch all five sessions and use the playbooks, templates and prompts in the Emerald Vault.",
+    actionLabel: "See Full Summit access",
+    href: "/checkout#full-summit",
   },
   {
-    id: "accelerator-membership",
-    eyebrow: `${MEMBERSHIP_ACCELERATOR_NAME} · ${MEMBERSHIP_ACCELERATOR_PRICE}`,
-    title: "Accelerator classroom",
-    body: "Everything in Premium plus the Accelerator classroom and every class replay.",
-    bullets: ["Everything in Premium", "NuAmenti Founder classes every Tuesday", "2 strategy sessions with Spin"],
-    actionLabel: "Join in Skool",
-    href: SKOOL_ACCELERATOR_URL,
-    external: true,
+    id: "accelerator",
+    eyebrow: "Classroom and replays",
+    title: ACCELERATOR_OFFER.name,
+    body: "Get everything in Full Summit plus the Accelerator classroom and its published replays.",
+    actionLabel: "See Accelerator access",
+    href: "/checkout#accelerator",
   },
   {
     id: "consult",
@@ -413,10 +384,6 @@ export type Offer = {
   includes: string;
   url: string;
 };
-/**
- * Nothing is sold in this app. The only onward step is the Accelerator
- * membership in Skool, which a student joins there or asks about by text.
- */
 export function nextOffer(ticket: Ticket): Offer | null {
   if (!ticket.accelerator) return ACCELERATOR_OFFER;
   return null;

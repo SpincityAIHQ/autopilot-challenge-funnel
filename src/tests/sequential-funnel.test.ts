@@ -6,24 +6,22 @@ const vipUpgrade = readFileSync("src/routes/offer/vip-upgrade.tsx", "utf8");
 const vault = readFileSync("src/routes/offer/implementation-vault.tsx", "utf8");
 const intensive = readFileSync("src/routes/strategy-intensive.tsx", "utf8");
 
-describe("checkout exposes only General Admission", () => {
-  it("does not render a tier selector", () => {
-    expect(checkout.includes('name="tier"')).toBe(false);
-    expect(checkout.match(/TIERS\.map/)).toBeNull();
+describe("direct checkout offer selection", () => {
+  it("limits the buyer to the Full Summit or Accelerator offer", () => {
+    expect(checkout).toContain('tier: "vault"');
+    expect(checkout).toContain('tier: "accelerator"');
+    expect(checkout).not.toContain('tier: "ga"');
+    expect(checkout).not.toContain('tier: "vip"');
+    expect(checkout).not.toContain('name="tier"');
   });
 
-  it("does not display any deeper price on the checkout page", () => {
-    for (const price of ["$77", "$199", "$1,000", "$1000", "$55"]) {
-      expect(checkout.includes(price)).toBe(false);
-    }
-  });
-
-  it("hard-codes GA and ignores legacy tier search values", () => {
-    expect(checkout.includes("TIER_MAP.ga")).toBe(true);
-    // Payments are off: the page must not resolve or gate a checkout URL.
-    expect(checkout.includes("resolveCheckoutUrl")).toBe(false);
-    expect(checkout.includes("isHandoffAllowed")).toBe(false);
-    expect(checkout.match(/TIER_MAP\[[^\]]*(search|tier)[^\]]*\]/)).toBeNull();
+  it("displays server-configured one-time prices and hides unavailable handoffs", () => {
+    expect(checkout).toContain("academyStripeOffers()");
+    expect(checkout).toContain("formatUsd(offer.amountCents)");
+    expect(checkout).toContain("USD · one-time");
+    expect(checkout).toContain("{purchasable ?");
+    expect(checkout).toContain("Checkout is currently unavailable");
+    expect(checkout).not.toMatch(/\$\d/);
   });
 });
 

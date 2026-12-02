@@ -126,10 +126,12 @@ describe(".env.example documents every product gate", () => {
 
 describe("checkout requires explicit legal-policy acknowledgement", () => {
   const src = readFileSync("src/routes/checkout.tsx", "utf8");
-  it("takes no payment and links the policies on the free sign-up", () => {
-    expect(src.includes("Create my free account")).toBe(true);
-    expect(src.includes('to="/terms"')).toBe(true);
-    expect(src.includes('to="/privacy"')).toBe(true);
-    expect(src.includes("checkoutUrl")).toBe(false);
+  it("requires the acknowledgement on the checkout form and links the policies", () => {
+    expect(src).toContain('method="post"');
+    expect(src).toContain('name="acceptedPolicies"');
+    expect(src).toMatch(/name="acceptedPolicies"\s+required/);
+    expect(src).toContain('to="/terms"');
+    expect(src).toContain('to="/refund-policy"');
+    expect(src).toContain('to="/privacy"');
   });
 });

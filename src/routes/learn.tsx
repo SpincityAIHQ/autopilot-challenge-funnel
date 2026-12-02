@@ -116,15 +116,14 @@ function LearningSession({ session }: { session: ReturnType<typeof useAcademySes
               </div>
               {data.nextOffer ? (
                 <div className="academy-card academy-card-gold academy-spin-summary">
-                  <p className="academy-eyebrow">Accelerator membership</p>
+                  <p className="academy-eyebrow">Autopilot Accelerator</p>
                   <h2>Ready for the build rooms?</h2>
                   <p>
-                    The Accelerator classroom is included with the Accelerator membership in our
-                    Skool community. Text {SUPPORT_TEXT_NUMBER} with questions or for a 1-on-1.
+                    Accelerator access includes the classroom, Full Summit and Emerald Vault.
                   </p>
                   <div className="academy-actions">
-                    <a className="academy-button academy-button-secondary" href="/summit">
-                      Open the Summit sessions
+                    <a className="academy-button academy-button-secondary" href="/checkout#accelerator">
+                      See Accelerator access
                     </a>
                     <a className="academy-text-button" href={SUPPORT_TEXT_HREF}>
                       Text {SUPPORT_TEXT_NUMBER}

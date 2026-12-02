@@ -78,6 +78,9 @@ function Accelerator() {
         </div>
         <AcceleratorNextStep />
         <div className="academy-actions" style={{ marginTop: 24 }}>
+          <a className="academy-text-button" href="/checkout#accelerator">
+            See Accelerator access →
+          </a>
           <a className="academy-text-button" href="/redeem">
             Activate your access →
           </a>

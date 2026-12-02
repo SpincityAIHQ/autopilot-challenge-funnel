@@ -4,7 +4,6 @@ import { z } from "zod";
 import {
   ACCELERATOR_OFFER,
   LESSONS,
-  SUMMIT_OFFERS,
   SUPPORT_TEXT_NUMBER,
   chapterStatus,
   formatTime,
@@ -1025,7 +1024,7 @@ export async function handleAcademyPost(request: Request, path: string) {
                 : null,
               platformGuide: {
                 freeTraining: "/class",
-                summitTiers: "/summit",
+                summitTiers: "/summit (recorded sessions) and /checkout (direct purchase options)",
                 redeemPurchaseCode: "/redeem",
                 savedProgress: "/learn",
                 thoth: "/thoth (public tutor room: text chat for every ticket)",
@@ -1036,18 +1035,14 @@ export async function handleAcademyPost(request: Request, path: string) {
                   : booking.configured
                     ? "/book (included with the Accelerator; offer it when a question needs Spin personally)"
                     : "/book (Accelerator benefit; booking calendar is not connected yet, so ask the team for scheduling help)",
-                summitOffers: SUMMIT_OFFERS.map(
-                  (o) => `${o.name} (included with the $97/month Skool membership; nothing is sold in this app): ${o.includes}`,
-                ),
-                acceleratorOffer: `${ACCELERATOR_OFFER.name}: ${ACCELERATOR_OFFER.includes}. It is included with the $555/month Skool membership. There is no checkout in this app; interested students join in Skool or text ${SUPPORT_TEXT_NUMBER}.`,
+                summitOffers: "Full Summit includes all five recorded sessions, both VIP rooms, the Day 3 Emerald intensive, and the Emerald Vault.",
+                acceleratorOffer: `${ACCELERATOR_OFFER.name}: ${ACCELERATOR_OFFER.includes}. See /checkout#accelerator for current availability and terms, or text ${SUPPORT_TEXT_NUMBER}.`,
                 payments:
-                  "This app never takes payment and has no checkout. Membership is handled in the Skool community: the Summit membership opens every Summit recording and the Vault, and the Accelerator membership adds the Accelerator classroom. A member signs in here with the same email and access opens automatically. Accelerator questions and 1-on-1 interest start by texting " +
-                  SUPPORT_TEXT_NUMBER +
-                  ".",
+                  "When available, Full Summit and Accelerator can be purchased directly from /checkout. Refer learners to that page for the current prices and access periods. After their payment is verified, they sign in with their checkout email and activate their purchase at /redeem. Existing tickets and previously issued codes are accepted there.",
                 lessonLinks: Object.fromEntries(LESSONS.map((l) => [l.title, lessonHref(l.id)])),
                 vault: vaultAllowsUser
                   ? "/vault (open for this student: skills, prompts, plug-ins, playbooks and scorecards)"
-                  : "/vault opens for members of the Summit or Accelerator membership",
+                  : "/vault opens with Full Summit or Accelerator access",
                 access:
                   "Purchased lessons activate at /redeem after verifying the purchase email and choosing Activate my purchased lessons. This explicit action starts any redemption-based access period. Previously issued purchase codes remain usable there. Opening free training or the dashboard does not activate a new ticket. Active Accelerator access permits AI Spin, the live avatar when connected and 1-on-1 booking when configured; Thoth text chat works for entitled lessons on every ticket.",
               },

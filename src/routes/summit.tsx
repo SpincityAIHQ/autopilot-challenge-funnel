@@ -2,13 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AcademyFrame } from "@/components/AcademyFrame";
 import { SupportPanel } from "@/components/OpenAccess";
-import { academyJoinHref } from "@/lib/academy-navigation";
 import {
-  ACCELERATOR_OFFER,
   LESSONS,
-  OPEN_ACCESS_NOTICE,
-  SUMMIT_OFFERS,
-  SUPPORT_TEXT_NUMBER,
   lessonHref,
   tierAllows,
   type Ticket,
@@ -21,8 +16,7 @@ export const Route = createFileRoute("/summit")({
       { title: "Summit sessions | AI AutoPilot" },
       {
         name: "description",
-        content:
-          "Watch the five recorded AI AutoPilot Summit sessions and pick the ticket that opens them.",
+        content: "Explore the five recorded AI AutoPilot Summit sessions and get access.",
       },
       { property: "og:title", content: "Summit sessions | AI AutoPilot" },
       {
@@ -48,24 +42,22 @@ const SUMMIT_IDS = [
 function Summit() {
   const session = useAcademySession();
   const catalogue = useCatalogue();
-  const [grants, setGrants] = useState<string[]>([]);
-  const [ticket, setTicket] = useState<Ticket | null>(null);
+  const [access, setAccess] = useState<{ email: string; grants: string[]; ticket: Ticket } | null>(null);
   useEffect(() => {
-    if (!session.email) {
-      setGrants([]);
-      setTicket(null);
-      return;
-    }
+    const email = session.email;
+    if (!email) return;
+    let active = true;
     academyApi<{ grants: string[]; ticket: Ticket }>("dashboard")
       .then((d) => {
-        setGrants(d.grants ?? []);
-        setTicket(d.ticket ?? null);
+        if (active) setAccess({ email, grants: d.grants ?? [], ticket: d.ticket });
       })
       .catch(() => {});
+    return () => { active = false; };
   }, [session.email]);
+  const current = access?.email === session.email ? access : null;
   const lessons = SUMMIT_IDS.map((id) => LESSONS.find((l) => l.id === id)!).filter(Boolean);
   return (
-    <AcademyFrame ticket={ticket}>
+    <AcademyFrame ticket={current?.ticket}>
       <section className="academy-section">
         <div className="academy-section-heading">
           <p className="academy-eyebrow">Summit · recorded August 29–31, 2026</p>
@@ -77,7 +69,7 @@ function Summit() {
 
         <div className="academy-learning-grid">
           {lessons.map((l, i) => {
-            const unlocked = session.email ? tierAllows(grants, l.tier) : false;
+            const unlocked = current ? tierAllows(current.grants, l.tier) : false;
             const connected = catalogue ? catalogue.connected.includes(l.id) : true;
             return (
               <article className="academy-card" key={l.id} data-locked={!unlocked}>
@@ -91,44 +83,22 @@ function Summit() {
                     ? connected
                       ? "Ready to watch."
                       : "Recording not connected yet."
-                    : session.email
-                      ? "Included with your membership — reload if it still looks locked."
-                      : "Sign in with your purchase email to activate your ticket."}
+                    : "Included with Full Summit access."}
                 </p>
                 <a
                   className={`academy-button ${unlocked ? "" : "academy-button-secondary"}`}
-                  href={unlocked ? lessonHref(l.id) : session.email ? "#tickets" : academyJoinHref("/summit", true)}
+                  href={unlocked ? lessonHref(l.id) : "#tickets"}
                 >
-                  {unlocked ? "Open the classroom" : session.email ? "Get access" : "Sign in"}
+                  {unlocked ? "Open the classroom" : "Get access"}
                 </a>
               </article>
             );
           })}
         </div>
 
-        <div className="academy-section-heading" id="tickets" style={{ marginTop: 48 }}>
-          <p className="academy-eyebrow">Included with the Summit membership</p>
-          <h2>One membership opens the whole Summit.</h2>
-          <p>{OPEN_ACCESS_NOTICE}</p>
+        <div className="mt-12 scroll-mt-24" id="tickets">
+          <SupportPanel heading="Choose your access" />
         </div>
-        <div className="academy-three">
-          {SUMMIT_OFFERS.map((o) => (
-            <article
-              className={`academy-card academy-offer ${o.tier === "vip" ? "academy-card-featured" : ""}`}
-              key={o.tier}
-            >
-              <p className="academy-eyebrow">{o.label}</p>
-              <h2>{o.name}</h2>
-              <p className="academy-price">Open</p>
-              <p>{o.includes}</p>
-              <a className="academy-button" href={session.email ? "/learn" : academyJoinHref("/learn", true)}>
-                {session.email ? "Open My Learning" : "Create a free account"}
-              </a>
-              <p className="academy-muted">Included with the Summit membership in Skool.</p>
-            </article>
-          ))}
-        </div>
-        <SupportPanel />
         <div className="academy-callout academy-card academy-card-gold">
           <div>
             <p className="academy-eyebrow">Already purchased?</p>
@@ -140,16 +110,6 @@ function Summit() {
           </div>
           <a className="academy-button academy-button-secondary" href="/redeem">
             Activate my purchased lessons
-          </a>
-        </div>
-        <div className="academy-callout">
-          <div>
-            <p className="academy-eyebrow">The next stage</p>
-            <h2>{ACCELERATOR_OFFER.name}</h2>
-            <p>{ACCELERATOR_OFFER.includes}. Text {SUPPORT_TEXT_NUMBER} if you want in.</p>
-          </div>
-          <a href="/accelerator" className="academy-text-button">
-            Explore the Accelerator →
           </a>
         </div>
       </section>

@@ -1,9 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-/**
- * Payments are off. Old checkout links must never open a store, so every tier
- * sends the visitor back to the Summit, which is free this week.
- */
 export const Route = createFileRoute("/api/public/checkout/$tier")({
   server: {
     handlers: {
@@ -12,6 +8,10 @@ export const Route = createFileRoute("/api/public/checkout/$tier")({
           status: 302,
           headers: { Location: "/summit", "Cache-Control": "no-store" },
         }),
+      POST: async ({ request, params }) => {
+        const { handleStripeCheckout } = await import("@/lib/academy-stripe-payments.server");
+        return handleStripeCheckout(request, params.tier);
+      },
     },
   },
 });
