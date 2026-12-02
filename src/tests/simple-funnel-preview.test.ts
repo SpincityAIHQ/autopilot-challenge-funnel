@@ -16,7 +16,8 @@ describe("simple owner funnel walkthrough", () => {
   });
 
   it("advances through the offers without any payment", () => {
-    expect(CHECKOUT).toContain("/join?mode=signup");
+    expect(CHECKOUT).toContain("!qaReview || offer.testMode");
+    expect(CHECKOUT).toContain("Test checkout. No real charge.");
     expect(VIP).toContain("/offer/implementation-vault?qaStage=vip");
     expect(VAULT).toContain("/strategy-intensive?qaStage=vault");
     expect(INTENSIVE).toContain("/next-steps?qaStage=intensive");

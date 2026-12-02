@@ -28,7 +28,7 @@ export function accessCodeReady() {
     (process.env.ACADEMY_ACCESS_CODE_SECRET?.length ?? 0) >= 32
   );
 }
-export async function ensureOrderCodes(orderId: string) {
+export async function ensureOrderCodes(orderId: string, termsFor = accessTermsFor) {
   if (!accessCodeReady()) return;
   const db = academyDb();
   const { data: grants, error } = await db
@@ -38,7 +38,7 @@ export async function ensureOrderCodes(orderId: string) {
     .eq("active", true);
   if (error) throw new Error("CODE_ISSUANCE_UNAVAILABLE");
   for (const grant of grants ?? []) {
-    const terms = accessTermsFor(grant.tier);
+    const terms = termsFor(grant.tier);
     if (!terms) continue;
     const prior = await db
       .from("academy_access_codes")

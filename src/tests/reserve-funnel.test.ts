@@ -198,61 +198,19 @@ describe("reserve funnel — copy, config, tokens, and headers", () => {
     expect(readReserveIndex().includes("August 29-30 · 11 AM-4 PM ET both days")).toBe(true);
     expect(readReserveVip().includes("August 29-30")).toBe(true);
   });
-  it("/reserve/vip has correct bullets, prices and does NOT have the removed line", () => {
-    const src = readReserveVip();
-    // Payments are off: no price and no checkout button may appear.
-    expect(/\$\d/.test(src)).toBe(false);
-    expect(src.includes("Create my free account")).toBe(true);
-    expect(src.includes("See what VIP and Emerald include")).toBe(true);
-    expect(src.includes("General Admission includes")).toBe(true);
-    expect(src.includes("All six build workbooks")).toBe(true);
-    expect(src.includes("VIP Build Lab immediately after Day 2")).toBe(true);
-    expect(src.includes("30 days of recordings")).toBe(true);
-    expect(src.includes("MVP App Builder")).toBe(true);
-    expect(src.includes("AI Business GPS")).toBe(true);
-    expect(src.includes("Internal Agent Builder Skill")).toBe(true);
-    expect(src.includes("Included with the Summit membership.")).toBe(true);
-    expect(src.includes("Two-day live Summit access. Nothing else added.")).toBe(false);
-  });
-  it("/reserve/vault has correct bullets and totals", () => {
-    const src = readReserveVault();
-    const vipStart = src.indexOf("Your VIP reservation includes");
-    const emeraldStart = src.indexOf("Emerald Key Holder adds Spin's time");
-    const vipBenefits = src.slice(vipStart, emeraldStart);
-    const emeraldBenefits = src.slice(emeraldStart);
-    expect(/\$\d/.test(src)).toBe(false);
-    expect(src.includes("Create my free account")).toBe(true);
-    expect(src.includes("Browse the Summit sessions")).toBe(true);
-    expect(src.includes("AI AutoPilot Summit + VIP + Emerald Vault Key")).toBe(true);
-    expect(vipStart).toBeGreaterThan(-1);
-    expect(emeraldStart).toBeGreaterThan(vipStart);
-    expect(vipBenefits.includes("MVP App Builder")).toBe(true);
-    expect(vipBenefits.includes("AI Business GPS")).toBe(true);
-    expect(vipBenefits.includes("Internal Agent Builder Skill")).toBe(true);
-    expect(emeraldBenefits.includes("MVP App Builder")).toBe(false);
-    expect(emeraldBenefits.includes("<li>• AI Business GPS</li>")).toBe(false);
-    expect(emeraldBenefits.includes("Secret Day 3 Vault Opener Class with Spin")).toBe(true);
-    expect(emeraldBenefits.includes("Two additional live hours with Spin")).toBe(true);
-    expect(emeraldBenefits.includes("Private room details delivered after you sign in")).toBe(true);
-    expect(
-      emeraldBenefits
-        .replace(/\s+/g, " ")
-        .includes("30 days of NuAmenti 3 Gold — emailed August 10 for use before the Summit"),
-    ).toBe(true);
-    expect(emeraldBenefits.includes("Full NuAmenti 3 Day recording")).toBe(true);
-    expect(src.includes("Choose the access level that matches")).toBe(true);
+  it("links both existing reservation pages to current access without showing legacy prices", () => {
+    expect(readReserveVip()).toContain('href="/checkout#ga"');
+    expect(readReserveVault()).toContain('href="/checkout#vip"');
+    for (const src of [readReserveVip(), readReserveVault()]) {
+      expect(src).not.toMatch(/\$\d/);
+      expect(src).toContain('href="/redeem"');
+      expect(src).not.toContain("Skool");
+      expect(src).not.toContain("resolveReserveCheckoutUrl");
+      expect(src).not.toContain("spincityhq.com/cart");
+    }
+    expect(readUpgradeApi()).not.toContain("resolveReserveCheckoutUrlFromProcessEnv");
   });
 
-  it("carries no checkout handoff at all while payments are off", () => {
-    const vip = readReserveVip();
-    const vault = readReserveVault();
-    for (const src of [vip, vault]) {
-      expect(src.includes("resolveReserveCheckoutUrl")).toBe(false);
-      expect(src.includes("spincityhq.com/cart")).toBe(false);
-      expect(src.includes("/join?mode=signup")).toBe(true);
-    }
-    expect(readUpgradeApi().includes("resolveReserveCheckoutUrlFromProcessEnv")).toBe(false);
-  });
   it("never disables or intercepts a public purchase CTA", () => {
     for (const src of [readReserveVip(), readReserveVault()]) {
       expect(src.includes("pointer-events-none opacity-50")).toBe(false);
@@ -262,13 +220,6 @@ describe("reserve funnel — copy, config, tokens, and headers", () => {
     }
     expect(readReserveVault().includes("disabled={busy || !gaVipVaultUrl}")).toBe(false);
   });
-  it("keeps the free account call to action as the only onward action", () => {
-    for (const src of [readReserveVip(), readReserveVault()]) {
-      expect(src.includes("No card, no checkout. Sign in and everything opens.")).toBe(true);
-      expect(src.includes("Continue to secure checkout.")).toBe(false);
-    }
-  });
-
   it("advances from VIP without waiting on the reservation database", () => {
     const vip = readReserveVip();
     const vault = readReserveVault();

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { openAccessActive, OPEN_ACCESS_TIERS } from "@/lib/academy-access.server";
-import { academyCheckoutUrl } from "@/lib/academy-checkout.server";
+import { academyCheckoutUrl, academyPaddleOffers } from "@/lib/academy-checkout.server";
 import { PAYMENTS_ENABLED } from "@/lib/challenge-config";
 import { SUPPORT_OPTIONS, SUPPORT_TEXT_NUMBER, SUMMIT_OFFERS, tierAllows } from "@/lib/academy";
 
@@ -40,12 +40,20 @@ describe("open week", () => {
   });
 });
 
-describe("payments are off", () => {
-  it("resolves no checkout URL for any tier", () => {
+describe("direct checkout and legacy links", () => {
+  it("keeps legacy checkout providers disabled and new sales off without configuration", async () => {
     expect(PAYMENTS_ENABLED).toBe(false);
     for (const tier of ["ga", "vip", "vault", "accelerator"]) {
       expect(academyCheckoutUrl(tier)).toBeNull();
     }
+    expect(await academyPaddleOffers({})).toEqual({
+      ga: null,
+      vip: null,
+      vault: null,
+      accelerator: null,
+      clientToken: null,
+      successUrl: null,
+    });
   });
 
   it("sends the legacy checkout route back to the Summit", () => {
@@ -54,17 +62,19 @@ describe("payments are off", () => {
     expect(route).not.toContain("academyCheckoutUrl");
   });
 
-  it("shows no ticket price anywhere in the catalogue", () => {
+  it("keeps ticket groupings independent of checkout pricing", () => {
     for (const offer of SUMMIT_OFFERS) expect(offer.price).toBe(0);
     expect(SUMMIT_OFFERS.every((o) => !o.url.includes("checkout"))).toBe(true);
   });
 
-  it("offers the two Skool memberships, the free community and one text line", () => {
+  it("links to the app checkout for paid offers and keeps the community link optional", () => {
     expect(SUPPORT_OPTIONS.length).toBe(4);
-    expect(SUPPORT_OPTIONS.filter((o) => o.href.includes("skool.com")).length).toBe(3);
+    expect(SUPPORT_OPTIONS.filter((o) => o.href.includes("skool.com")).map((o) => o.id)).toEqual([
+      "community",
+    ]);
     expect(SUPPORT_OPTIONS.filter((o) => o.href.startsWith("sms:")).length).toBe(1);
-    expect(SUPPORT_OPTIONS.some((o) => o.id === "summit-membership")).toBe(true);
-    expect(SUPPORT_OPTIONS.some((o) => o.id === "accelerator-membership")).toBe(true);
+    expect(SUPPORT_OPTIONS.find((o) => o.id === "summit-passes")?.href).toBe("/checkout");
+    expect(SUPPORT_OPTIONS.find((o) => o.id === "accelerator")?.href).toBe("/checkout#accelerator");
     expect(SUPPORT_OPTIONS.some((o) => o.id === "donate")).toBe(false);
     expect(SUPPORT_TEXT_NUMBER).toBe("510-747-5291");
   });

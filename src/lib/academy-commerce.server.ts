@@ -162,8 +162,12 @@ export async function handleShopifyWebhook(request: Request) {
   return new Response("Recorded", { status: 200 });
 }
 
-/** Provider dispatch preserves historical Shopify purchases while GHL sells new tickets. */
+/** Dispatch by payment source so earlier purchases retain their verification path. */
 export async function reconcileCommerceOrder(orderId: string) {
+  if (orderId.startsWith("paddle:")) {
+    const { reconcilePaddleOrder } = await import("./academy-paddle-payments.server");
+    return reconcilePaddleOrder(orderId);
+  }
   if (orderId.startsWith("ghl:")) {
     const { reconcileGhlOrder } = await import("./academy-ghl-payments.server");
     return reconcileGhlOrder(orderId);

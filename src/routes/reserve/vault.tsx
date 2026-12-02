@@ -16,7 +16,7 @@ export const Route = createFileRoute("/reserve/vault")({
   head: () => ({
     meta: [
       { title: "Your VIP reservation — AI AutoPilot 2-Day Summit" },
-      { name: "description", content: "Complete or upgrade your VIP reservation." },
+      { name: "description", content: "See replay and Vault access for your original VIP reservation." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -53,14 +53,14 @@ function ReserveVaultPage() {
       <main className="mx-auto max-w-3xl px-5 py-14 sm:py-24">
         <RevealOnView delayMs={0}>
           <p className="reserve-eyebrow reserve-eyebrow--centered reserve-gold-text text-center">
-            Your VIP reservation is held
+            Your original Summit reservation
           </p>
           <h1 className="mt-3 text-center reserve-display reserve-gold-text text-3xl sm:text-[42px] leading-tight">
-            VIP · Reserved
+            VIP and Emerald Vault
           </h1>
           {first_name ? (
             <p className="mt-4 text-center reserve-body-lg">
-              {first_name}, nothing has been charged yet.
+              {first_name}, find your purchased access using your checkout email.
             </p>
           ) : null}
         </RevealOnView>
@@ -77,28 +77,20 @@ function ReserveVaultPage() {
         <div className="mt-5 space-y-10">
           <RevealOnView delayMs={160}>
             <section className="reserve-card--vault p-6 sm:p-8">
-              <p className="reserve-eyebrow reserve-gold-text">Choose your complete access level</p>
+              <p className="reserve-eyebrow reserve-gold-text">Summit + VIP or Full Summit</p>
               <p className="mt-4 reserve-body-lg">
-                Nothing is sold here. VIP and the Emerald Vault Key are included with the
-                Summit membership in our Skool community. Join there, then sign in with the same
-                email and everything unlocks.
-              </p>
-              <p className="mt-6 reserve-eyebrow reserve-jewel">The complete package</p>
-              <p className="mt-3 reserve-mono-price text-[28px] reserve-jewel">
-                Included with the Summit membership
-              </p>
-              <p className="mt-2 reserve-note-15" style={{ opacity: 0.78 }}>
-                AI AutoPilot Summit + VIP + Emerald Vault Key + private Day 3
+                Summit + VIP opens the main recordings and both VIP rooms. Compare all four access
+                options to see what each ticket includes.
               </p>
               <a
-                href="/join?mode=signup&next=%2Flearn"
+                href="/checkout#vip"
                 onClick={recordVaultReservation}
                 className="reserve-cta-primary mt-5 block w-full rounded-xl py-4 text-center reserve-body-lg"
               >
-                Create my free account
+                Compare Summit access
               </a>
               <p className="mt-3 text-center reserve-note-15" style={{ opacity: 0.7 }}>
-                No card, no checkout. Sign in and everything opens.
+                Already purchased? <a className="underline" href="/redeem">Activate your ticket</a>.
               </p>
 
               <div className="my-6 flex items-center gap-4">
@@ -118,47 +110,6 @@ function ReserveVaultPage() {
               <p className="mt-3 text-center reserve-note-15" style={{ opacity: 0.7 }}>
                 Questions? Text {SUPPORT_TEXT_NUMBER} about the Accelerator
                 or a 1-on-1 consultation.
-              </p>
-              <div className="mt-8 reserve-hairline" />
-              <div className="mt-7 grid gap-7 sm:grid-cols-2">
-                <div>
-                  <p className="reserve-eyebrow reserve-gold-text">Your VIP reservation includes</p>
-                  <ul className="mt-5 space-y-2 reserve-body-lg">
-                    <li>• Both live Summit days</li>
-                    <li>• All six build workbooks</li>
-                    <li>• VIP Build Lab immediately after Day 2</li>
-                    <li>• 30 days of Summit recordings</li>
-                    <li>• MVP App Builder</li>
-                    <li>• AI Business GPS</li>
-                    <li>• Internal Agent Builder Skill</li>
-                  </ul>
-                  <p className="mt-4 reserve-note-15" style={{ opacity: 0.7 }}>
-                    Best if you want the complete live experience, replay access, and added build
-                    time.
-                  </p>
-                </div>
-                <div>
-                  <p className="reserve-eyebrow reserve-jewel">
-                    Emerald Key Holder adds Spin's time
-                  </p>
-                  <p className="mt-5 reserve-body-lg">
-                    This is not another stack of tools. Emerald unlocks a private, unlisted Day 3
-                    Vault Opener Class with Spin so you can open the system, connect it to your
-                    business, and work through your implementation questions live.
-                  </p>
-                  <ul className="mt-5 space-y-2 reserve-body-lg">
-                    <li>• Secret Day 3 Vault Opener Class with Spin</li>
-                    <li>• Two additional live hours with Spin</li>
-                    <li>• Private room details delivered after you sign in</li>
-                    <li>
-                      • 30 days of NuAmenti 3 Gold — emailed August 10 for use before the Summit
-                    </li>
-                    <li>• Full NuAmenti 3 Day recording</li>
-                  </ul>
-                </div>
-              </div>
-              <p className="mt-4 reserve-note-15" style={{ opacity: 0.7 }}>
-                Choose the access level that matches the live support and private time you want.
               </p>
             </section>
           </RevealOnView>

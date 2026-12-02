@@ -16,7 +16,7 @@ export const Route = createFileRoute("/reserve/vip")({
   head: () => ({
     meta: [
       { title: "Your reservation — AI AutoPilot 2-Day Summit" },
-      { name: "description", content: "Complete or upgrade your Summit reservation." },
+      { name: "description", content: "See replay and account access for your original Summit reservation." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -53,14 +53,14 @@ function ReserveVipPage() {
       <main className="mx-auto max-w-3xl px-5 py-14 sm:py-24">
         <RevealOnView delayMs={0}>
           <p className="reserve-eyebrow reserve-eyebrow--centered reserve-gold-text text-center">
-            Your seat is held
+            Your original Summit reservation
           </p>
           <h1 className="mt-3 text-center reserve-display reserve-gold-text text-3xl sm:text-[42px] leading-tight">
-            General Admission · Reserved
+            General Admission
           </h1>
           <p className="mt-4 text-center reserve-body-lg">
-            {first_name ? `${first_name}, ` : ""}your seat for August 29-30 is under your name.
-            Nothing has been charged.
+            {first_name ? `${first_name}, ` : ""}the August 29-30 live Summit has ended.
+            You can watch the recordings in the Summit classroom.
           </p>
         </RevealOnView>
 
@@ -76,21 +76,19 @@ function ReserveVipPage() {
         <div className="mt-5 space-y-10">
           <RevealOnView delayMs={160}>
             <section className="reserve-card reserve-card--emerald p-6 sm:p-8">
-              <p className="reserve-eyebrow reserve-gold-text">The whole Summit comes with membership</p>
+              <p className="reserve-eyebrow reserve-gold-text">General Admission</p>
               <p className="mt-4 reserve-body-lg">
-                Nothing is sold here. Every Summit recording, including the VIP rooms and the
-                Emerald intensive, is included with the Summit membership in our Skool community.
-                Join there, create your account with the same email and
-                start watching.
+                General Admission opens both main Summit recordings. Compare all four access options
+                to see what each ticket includes.
               </p>
               <a
-                href="/join?mode=signup&next=%2Flearn"
+                href="/checkout#ga"
                 className="reserve-cta-primary mt-5 block w-full rounded-xl py-4 text-center reserve-body-lg"
               >
-                Create my free account
+                Compare Summit access
               </a>
               <p className="mt-3 text-center reserve-note-15" style={{ opacity: 0.7 }}>
-                No card, no checkout. Sign in and everything opens.
+                Already purchased? <a className="underline" href="/redeem">Activate your ticket</a>.
               </p>
 
               <div className="my-6 flex items-center gap-4">
@@ -113,37 +111,6 @@ function ReserveVipPage() {
                 Questions? Text {SUPPORT_TEXT_NUMBER} about the Accelerator
                 or a 1-on-1 consultation.
               </p>
-              <div className="mt-8 reserve-hairline" />
-
-              <div className="mt-7 grid gap-7 sm:grid-cols-2">
-                <div>
-                  <p className="reserve-eyebrow reserve-gold-text">General Admission includes</p>
-                  <ul className="mt-5 space-y-2 reserve-body-lg">
-                    <li>• Both live Summit days, August 29-30</li>
-                    <li>• The autonomous-business foundation build</li>
-                    <li>• Niche, offer, infrastructure, and AI team mapping</li>
-                    <li>• Live access from 11 AM-4 PM Eastern both days</li>
-                  </ul>
-                  <p className="mt-4 reserve-note-15" style={{ opacity: 0.7 }}>
-                    Best if you can attend live and want the core build experience.
-                  </p>
-                </div>
-                <div>
-                  <p className="reserve-eyebrow reserve-gold-text">VIP adds</p>
-                  <ul className="mt-5 space-y-2 reserve-body-lg">
-                    <li>• All six build workbooks</li>
-                    <li>• VIP Build Lab immediately after Day 2</li>
-                    <li>• 30 days of recordings</li>
-                    <li>• MVP App Builder</li>
-                    <li>• AI Business GPS</li>
-                    <li>• Internal Agent Builder Skill</li>
-                    <li>• More time to ask questions and work through your build</li>
-                  </ul>
-                  <p className="mt-4 reserve-note-15" style={{ opacity: 0.7 }}>
-                    Included with the Summit membership.
-                  </p>
-                </div>
-              </div>
             </section>
           </RevealOnView>
         </div>

@@ -4,8 +4,6 @@ import { AcademyFrame } from "@/components/AcademyFrame";
 import { academyJoinHref } from "@/lib/academy-navigation";
 import {
   ACCELERATOR_OFFER,
-  SUMMIT_OFFERS,
-  SUPPORT_TEXT_NUMBER,
   guideFor,
   type Offer,
   type Ticket,
@@ -146,7 +144,6 @@ function VaultSession({ session }: { session: ReturnType<typeof useAcademySessio
       setBusy("");
     }
   }
-  const vaultKey = SUMMIT_OFFERS.find((o) => o.tier === "vault")!;
   return (
     <AcademyFrame ticket={listing?.ticket}>
       <section className="academy-vault-hero">
@@ -167,8 +164,8 @@ function VaultSession({ session }: { session: ReturnType<typeof useAcademySessio
             ) : null}
             {listing && !unlocked ? (
               <>
-                <a className="academy-button" href="/summit">
-                  The Vault is included with membership
+                <a className="academy-button" href="/checkout#full-summit">
+                  Get Summit and Vault access
                 </a>
                 <a className="academy-text-button" href="/redeem">
                   Already have a ticket? Activate it →
@@ -341,21 +338,18 @@ function VaultSession({ session }: { session: ReturnType<typeof useAcademySessio
         {listing && !unlocked ? (
           <div className="academy-callout academy-card academy-card-gold" style={{ marginTop: 40 }}>
             <div>
-              <p className="academy-eyebrow">Included with the Summit membership</p>
-              <h2>The Vault opens with your membership.</h2>
+              <h2>Get the Emerald Vault with the Full Summit.</h2>
               <p>
-                Join the Summit membership in our Skool community, then sign in here with the same
-                email and the {vaultKey.name} contents open along with the complete Summit. The{" "}
-                {ACCELERATOR_OFFER.name} is the Accelerator membership and adds the build rooms, the
-                live AI Spin avatar and 1-on-1 time — text {SUPPORT_TEXT_NUMBER} with questions.
+                Use your checkout email to sign in and activate the Vault and all five Summit
+                recordings. The {ACCELERATOR_OFFER.name} also adds the Accelerator classroom.
               </p>
             </div>
             <div className="academy-actions">
-              <a className="academy-button" href="/summit">
-                Open the Summit sessions
+              <a className="academy-button" href="/checkout#full-summit">
+                See Full Summit access
               </a>
-              <a className="academy-button academy-button-secondary" href="/accelerator">
-                Explore the Accelerator
+              <a className="academy-button academy-button-secondary" href="/checkout#accelerator">
+                See Accelerator access
               </a>
             </div>
           </div>

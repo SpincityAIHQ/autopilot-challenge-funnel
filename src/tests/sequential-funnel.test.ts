@@ -1,29 +1,44 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
+import { ACADEMY_DIRECT_TICKET_PRICES } from "../lib/academy-ticket-catalogue";
 
 const checkout = readFileSync("src/routes/checkout.tsx", "utf8");
+const paddle = readFileSync("src/lib/academy-paddle.client.ts", "utf8");
 const vipUpgrade = readFileSync("src/routes/offer/vip-upgrade.tsx", "utf8");
 const vault = readFileSync("src/routes/offer/implementation-vault.tsx", "utf8");
 const intensive = readFileSync("src/routes/strategy-intensive.tsx", "utf8");
 
-describe("checkout exposes only General Admission", () => {
-  it("does not render a tier selector", () => {
-    expect(checkout.includes('name="tier"')).toBe(false);
-    expect(checkout.match(/TIERS\.map/)).toBeNull();
-  });
-
-  it("does not display any deeper price on the checkout page", () => {
-    for (const price of ["$77", "$199", "$1,000", "$1000", "$55"]) {
-      expect(checkout.includes(price)).toBe(false);
+describe("direct checkout offer selection", () => {
+  it("limits the buyer to one of the four defined offers", () => {
+    for (const tier of ["ga", "vip", "vault", "accelerator"]) {
+      expect(checkout).toContain(`tier: "${tier}"`);
     }
+    expect(checkout).not.toContain('name="tier"');
   });
 
-  it("hard-codes GA and ignores legacy tier search values", () => {
-    expect(checkout.includes("TIER_MAP.ga")).toBe(true);
-    // Payments are off: the page must not resolve or gate a checkout URL.
-    expect(checkout.includes("resolveCheckoutUrl")).toBe(false);
-    expect(checkout.includes("isHandoffAllowed")).toBe(false);
-    expect(checkout.match(/TIER_MAP\[[^\]]*(search|tier)[^\]]*\]/)).toBeNull();
+  it("displays the approved one-time catalogue and hides unavailable handoffs", () => {
+    expect(ACADEMY_DIRECT_TICKET_PRICES).toEqual({
+      ga: 2200,
+      vip: 9700,
+      vault: 29700,
+      accelerator: 400000,
+    });
+    expect(checkout).toContain("academyPaddleOffers()");
+    expect(checkout).toContain("formatUsd(ACADEMY_DIRECT_TICKET_PRICES[details.tier])");
+    expect(checkout).toContain("USD · one-time");
+    expect(checkout).toContain("{purchasable ?");
+    expect(checkout).toContain("Checkout is currently unavailable");
+    expect(checkout).not.toMatch(/\$\d/);
+  });
+
+  it("opens the managed Paddle overlay with the ready offer's Price ID", () => {
+    expect(checkout).toContain("const latest = await getOffers()");
+    expect(checkout).toContain("items: [{ priceId: offer.priceId, quantity: 1 }]");
+    expect(checkout).toContain('displayMode: "overlay"');
+    expect(checkout).toContain("successUrl: latest.successUrl");
+    expect(checkout).not.toContain("/api/public/checkout/");
+    expect(paddle).toContain("https://cdn.paddle.com/paddle/v2/paddle.js");
+    expect(paddle).toContain('if (testMode) paddle.Environment.set("sandbox")');
   });
 });
 
