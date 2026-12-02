@@ -1,21 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { createClientOnlyFn, createServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { AcademyFrame } from "@/components/AcademyFrame";
 import { useQaReviewMode } from "@/hooks/use-qa-review";
 import { SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER } from "@/lib/academy";
 import { academyJoinHref } from "@/lib/academy-navigation";
-import { ACADEMY_DIRECT_TICKET_PRICES } from "@/lib/academy-ticket-catalogue";
+import {
+  ACADEMY_DIRECT_TICKET_PRICES,
+  type AcademyDirectTicketTier,
+} from "@/lib/academy-ticket-catalogue";
 import { applyReserveNoStoreHeaders } from "@/lib/reserve-headers";
 
 const searchSchema = z.object({
   status: z.enum(["canceled", "policy", "unavailable"]).optional().catch(undefined),
 });
+const loadCheckoutSdk = createClientOnlyFn(() => import("@/lib/academy-paddle.client"));
 
 const getOffers = createServerFn({ method: "GET" }).handler(async () => {
   await applyReserveNoStoreHeaders();
-  const { academyStripeOffers } = await import("@/lib/academy-checkout.server");
-  return academyStripeOffers();
+  const { academyPaddleOffers } = await import("@/lib/academy-checkout.server");
+  return academyPaddleOffers();
 });
 
 export const Route = createFileRoute("/checkout")({
@@ -103,9 +108,48 @@ function Checkout() {
   const offers = Route.useLoaderData();
   const { status } = Route.useSearch();
   const qaReview = useQaReviewMode();
-  const checkoutAvailable = Object.values(offers).some(
-    (offer) => offer && (!qaReview || offer.testMode),
-  );
+  const [pending, setPending] = useState<AcademyDirectTicketTier | null>(null);
+  const [checkoutError, setCheckoutError] = useState<{
+    tier: AcademyDirectTicketTier;
+    message: string;
+  } | null>(null);
+  const checkoutAvailable = OFFER_DETAILS.some(({ tier }) => {
+    const offer = offers[tier];
+    return offer && (!qaReview || offer.testMode) && offers.clientToken && offers.successUrl;
+  });
+
+  async function buy(event: FormEvent<HTMLFormElement>, tier: AcademyDirectTicketTier) {
+    event.preventDefault();
+    if (pending) return;
+    if (new FormData(event.currentTarget).get("acceptedPolicies") !== "on") {
+      setCheckoutError({ tier, message: STATUS_MESSAGES.policy });
+      return;
+    }
+    setPending(tier);
+    setCheckoutError(null);
+    try {
+      const latest = await getOffers();
+      const offer = latest[tier];
+      if (!offer || !latest.clientToken || !latest.successUrl || (qaReview && !offer.testMode)) {
+        throw new Error(STATUS_MESSAGES.unavailable);
+      }
+      const { initializeAcademyPaddle } = await loadCheckoutSdk();
+      const paddle = await initializeAcademyPaddle(latest.clientToken, offer.testMode);
+      paddle.Checkout.open({
+        items: [{ priceId: offer.priceId, quantity: 1 }],
+        settings: {
+          displayMode: "overlay",
+          successUrl: latest.successUrl,
+          showAddDiscounts: false,
+          variant: "one-page",
+        },
+      });
+    } catch {
+      setCheckoutError({ tier, message: STATUS_MESSAGES.unavailable });
+    } finally {
+      setPending(null);
+    }
+  }
 
   return (
     <AcademyFrame>
@@ -131,7 +175,8 @@ function Checkout() {
         <div className="academy-two">
           {OFFER_DETAILS.map((details) => {
             const offer = offers[details.tier];
-            const purchasable = offer && (!qaReview || offer.testMode);
+            const purchasable =
+              offer && (!qaReview || offer.testMode) && offers.clientToken && offers.successUrl;
             return (
               <article
                 className={`academy-card academy-offer scroll-mt-24 ${details.tier === "accelerator" ? "academy-card-featured" : ""}`}
@@ -165,7 +210,9 @@ function Checkout() {
                 {purchasable ? (
                   <form
                     method="post"
-                    action={`/api/public/checkout/${details.tier}`}
+                    onSubmit={(event) => {
+                      void buy(event, details.tier);
+                    }}
                     className="mt-auto w-full pt-5"
                   >
                     <label className="mb-4 flex items-start gap-3 text-sm">
@@ -190,9 +237,16 @@ function Checkout() {
                     {offer.testMode ? (
                       <p className="academy-muted mb-3">Test checkout. No real charge.</p>
                     ) : null}
-                    <button className="academy-button" type="submit">
-                      Continue to {offer.testMode ? "test" : "secure"} checkout
+                    <button className="academy-button" type="submit" disabled={pending !== null}>
+                      {pending === details.tier
+                        ? "Opening checkout…"
+                        : `Continue to ${offer.testMode ? "test" : "secure"} checkout`}
                     </button>
+                    {checkoutError?.tier === details.tier ? (
+                      <p role="alert" className="academy-status">
+                        {checkoutError.message}
+                      </p>
+                    ) : null}
                   </form>
                 ) : checkoutAvailable ? (
                   <p className="academy-muted">

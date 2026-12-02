@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { ACADEMY_DIRECT_TICKET_PRICES } from "../lib/academy-ticket-catalogue";
 
 const checkout = readFileSync("src/routes/checkout.tsx", "utf8");
+const paddle = readFileSync("src/lib/academy-paddle.client.ts", "utf8");
 const vipUpgrade = readFileSync("src/routes/offer/vip-upgrade.tsx", "utf8");
 const vault = readFileSync("src/routes/offer/implementation-vault.tsx", "utf8");
 const intensive = readFileSync("src/routes/strategy-intensive.tsx", "utf8");
@@ -22,12 +23,22 @@ describe("direct checkout offer selection", () => {
       vault: 29700,
       accelerator: 400000,
     });
-    expect(checkout).toContain("academyStripeOffers()");
+    expect(checkout).toContain("academyPaddleOffers()");
     expect(checkout).toContain("formatUsd(ACADEMY_DIRECT_TICKET_PRICES[details.tier])");
     expect(checkout).toContain("USD · one-time");
     expect(checkout).toContain("{purchasable ?");
     expect(checkout).toContain("Checkout is currently unavailable");
     expect(checkout).not.toMatch(/\$\d/);
+  });
+
+  it("opens the managed Paddle overlay with the ready offer's Price ID", () => {
+    expect(checkout).toContain("const latest = await getOffers()");
+    expect(checkout).toContain("items: [{ priceId: offer.priceId, quantity: 1 }]");
+    expect(checkout).toContain('displayMode: "overlay"');
+    expect(checkout).toContain("successUrl: latest.successUrl");
+    expect(checkout).not.toContain("/api/public/checkout/");
+    expect(paddle).toContain("https://cdn.paddle.com/paddle/v2/paddle.js");
+    expect(paddle).toContain('if (testMode) paddle.Environment.set("sandbox")');
   });
 });
 

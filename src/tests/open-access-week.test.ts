@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { openAccessActive, OPEN_ACCESS_TIERS } from "@/lib/academy-access.server";
-import { academyCheckoutUrl, academyStripeOffers } from "@/lib/academy-checkout.server";
+import { academyCheckoutUrl, academyPaddleOffers } from "@/lib/academy-checkout.server";
 import { PAYMENTS_ENABLED } from "@/lib/challenge-config";
 import { SUPPORT_OPTIONS, SUPPORT_TEXT_NUMBER, SUMMIT_OFFERS, tierAllows } from "@/lib/academy";
 
@@ -46,7 +46,14 @@ describe("direct checkout and legacy links", () => {
     for (const tier of ["ga", "vip", "vault", "accelerator"]) {
       expect(academyCheckoutUrl(tier)).toBeNull();
     }
-    expect(await academyStripeOffers({})).toEqual({ ga: null, vip: null, vault: null, accelerator: null });
+    expect(await academyPaddleOffers({})).toEqual({
+      ga: null,
+      vip: null,
+      vault: null,
+      accelerator: null,
+      clientToken: null,
+      successUrl: null,
+    });
   });
 
   it("sends the legacy checkout route back to the Summit", () => {
