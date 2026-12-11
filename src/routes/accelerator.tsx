@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AcademyFrame } from "@/components/AcademyFrame";
-import { LESSONS, SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER } from "@/lib/academy";
+import { LESSONS, SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER, isSupplementalReplay } from "@/lib/academy";
 import { useCatalogue } from "@/lib/academy-client";
 import { WEEK_ONE } from "@/lib/accelerator-week-one";
 import { AcceleratorNextStep } from "@/components/AcceleratorNextStep";
@@ -26,6 +26,9 @@ export const Route = createFileRoute("/accelerator")({
 });
 function Accelerator() {
   const catalogue = useCatalogue();
+  const supplemental = catalogue?.lessons.filter(
+    (l) => isSupplementalReplay(l.id) && catalogue.connected.includes(l.id),
+  ) ?? [];
   const launchMeta = catalogue?.lessons.find((lesson) => lesson.id === LAUNCH_DAY.lessonId);
   const launchSource = launchMeta && launchMeta.title !== LESSONS.find((lesson) => lesson.id === LAUNCH_DAY.lessonId)?.title
     ? launchMeta : null;
@@ -76,6 +79,21 @@ function Accelerator() {
             );
           })}
         </div>
+        {supplemental.length > 0 && (
+          <section aria-labelledby="additional-replays">
+            <h2 id="additional-replays">Additional class replays</h2>
+            <div className="academy-week-one">
+              {supplemental.map((l) => (
+                <article className="academy-card academy-week-day" key={l.id}>
+                  <p className="academy-muted">{l.stage}</p>
+                  <h3>{l.title}</h3>
+                  <p>{l.summary}</p>
+                  <a className="academy-button" href={`/lesson/${l.id}`}>Open the replay</a>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
         <AcceleratorNextStep />
         <div className="academy-actions" style={{ marginTop: 24 }}>
           <a className="academy-text-button" href="/redeem">

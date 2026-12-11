@@ -5,7 +5,7 @@ import { TrackedLessonVideo } from "./TrackedLessonVideo";
 import { VimeoLessonPlayer } from "./VimeoLessonPlayer";
 import { WatchMap } from "./WatchMap";
 import {
-  LESSONS,
+  listedLessons,
   chapterStatus,
   formatTime,
   guideFor,
@@ -38,7 +38,7 @@ function ClassroomSession({
   session: ReturnType<typeof useAcademySession>;
 }) {
   const catalogue = useCatalogue();
-  const meta = (catalogue?.lessons ?? LESSONS).find((l) => l.id === lessonId);
+  const meta = (catalogue?.lessons ?? listedLessons([])).find((l) => l.id === lessonId);
   const [lesson, setLesson] = useState<LessonContent | null>(null);
   const [progress, setProgress] = useState<LessonProgress>();
   const [ticket, setTicket] = useState<Ticket | null>(null);
