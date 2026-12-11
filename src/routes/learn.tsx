@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { AcademyFrame } from "@/components/AcademyFrame";
 import { WatchMap } from "@/components/WatchMap";
 import {
-  LESSONS,
+  listedLessons,
   SUPPORT_TEXT_HREF,
   SUPPORT_TEXT_NUMBER,
   lessonHref,
@@ -56,7 +56,7 @@ function LearningSession({ session }: { session: ReturnType<typeof useAcademySes
         .catch((e) => setError(e.message));
     else setData(null);
   }, [session.email]);
-  const visible = LESSONS.filter((l) =>
+  const visible = listedLessons(data?.connected ?? []).filter((l) =>
     group === "all"
       ? l.kind === "lesson" || (data?.ticket.accelerator ?? false)
       : group === "summit"

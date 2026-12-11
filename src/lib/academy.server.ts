@@ -4,6 +4,8 @@ import { z } from "zod";
 import {
   ACCELERATOR_OFFER,
   LESSONS,
+  isSupplementalReplay,
+  listedLessons,
   SUMMIT_OFFERS,
   SUPPORT_TEXT_NUMBER,
   chapterStatus,
@@ -131,7 +133,8 @@ export async function optionalGrantsFor(user: User): Promise<string[]> {
 }
 async function authorizeLesson(user: User, id: string) {
   const meta = LESSONS.find((x) => x.id === id);
-  if (!meta) throw new AcademyError("This lesson was not found.", 404);
+  if (!meta || (isSupplementalReplay(id) && !connectedSlots([meta]).includes(id)))
+    throw new AcademyError("This lesson was not found.", 404);
   // Free training must never depend on the paid entitlement lookup: a purchase
   // check that is slow or unavailable cannot be allowed to close the free room.
   if (meta.tier === "free") return meta;
@@ -304,7 +307,7 @@ export async function handleAcademyGet(request: Request, path: string) {
     const connected = connectedSlots(LESSONS);
     const store = transcriptStore(academyDb());
     return {
-      lessons: await resolveRecordingCatalogue(LESSONS, store),
+      lessons: await resolveRecordingCatalogue(listedLessons(connected), store),
       connected,
       transcripts: await availableTranscriptIds(LESSONS.filter((l) => connected.includes(l.id)), store),
       bookingConfigured: bookingFor([]).configured,
@@ -410,7 +413,7 @@ export async function handleAcademyGet(request: Request, path: string) {
     const grants = await grantsFor(user);
     const p =
       check(await db.from("academy_progress").select("*").eq("user_id", user.id)).data ?? [];
-    const lessons = LESSONS.filter((l) => tierAllows(grants, l.tier));
+    const lessons = listedLessons(connectedSlots(LESSONS)).filter((l) => tierAllows(grants, l.tier));
     const visible = p.filter((p) => lessons.some((l) => l.id === p.lesson_id))
       .map((p) => currentMediaProgress(p, lessonContent(p.lesson_id)?.media?.version));
     const { avatarSettings } = await import("./academy-avatar.server");
@@ -855,7 +858,8 @@ export async function handleAcademyPost(request: Request, path: string) {
         .then((r) => check(r).data),
     ]);
     const store = transcriptStore(db);
-    const catalogue = await resolveRecordingCatalogue(LESSONS, store);
+    const listed = listedLessons(connectedSlots(LESSONS));
+    const catalogue = await resolveRecordingCatalogue(listed, store);
     // `grants` came from the strict entitlement lookup above. Locked tiers
     // receive metadata only and never trigger a private teaching-note read.
     const contentEntries = await Promise.all(catalogue
@@ -1044,7 +1048,7 @@ export async function handleAcademyPost(request: Request, path: string) {
                   "This app never takes payment and has no checkout. Membership is handled in the Skool community: the Summit membership opens every Summit recording and the Vault, and the Accelerator membership adds the Accelerator classroom. A member signs in here with the same email and access opens automatically. Accelerator questions and 1-on-1 interest start by texting " +
                   SUPPORT_TEXT_NUMBER +
                   ".",
-                lessonLinks: Object.fromEntries(LESSONS.map((l) => [l.title, lessonHref(l.id)])),
+                lessonLinks: Object.fromEntries(listed.map((l) => [l.title, lessonHref(l.id)])),
                 vault: vaultAllowsUser
                   ? "/vault (open for this student: skills, prompts, plug-ins, playbooks and scorecards)"
                   : "/vault opens for members of the Summit or Accelerator membership",
