@@ -229,6 +229,7 @@ export const SUPPLEMENTAL_REPLAYS: LessonMeta[] = [
   ["2026-11-30", "November 30", "Clear Assignments and Question-Led Articles", "Turn a customer question into a clear content assignment."],
   ["2026-12-07", "December 7", "Messaging and Content Handoffs", "Define a useful handoff between content roles."],
   ["2026-12-10", "December 10", "One Workflow, Real Proof", "Define what would count as proof that a workflow works."],
+  ["2026-12-14", "December 14", "Holiday Offers and the Path from Ad to Article", "Match an offer tier to a buyer’s needs and connect the ad to a useful article."],
 ].map(([date, label, title, skill]) => {
   const id = `accelerator-${date}`;
   return { id, title, stage: `Accelerator · ${label}, 2026`, summary: skill, skill,

@@ -39,6 +39,12 @@ function ClassroomSession({
 }) {
   const catalogue = useCatalogue();
   const meta = (catalogue?.lessons ?? listedLessons([])).find((l) => l.id === lessonId);
+  const accelerator = meta?.tier === "accelerator";
+  const classroomHref = accelerator ? "/accelerator" : "/summit";
+  const classroomLabel = accelerator ? "All Accelerator classes" : "All Summit sessions";
+  const joinHref = accelerator
+    ? academyJoinHref("/accelerator", true)
+    : academyJoinHref(lessonId === "free-webinar" ? "/class" : "/summit");
   const [lesson, setLesson] = useState<LessonContent | null>(null);
   const [progress, setProgress] = useState<LessonProgress>();
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -208,8 +214,8 @@ function ClassroomSession({
     <AcademyFrame ticket={ticket}>
       <div className="academy-workspace academy-workspace-focus">
         <nav className="academy-crumbs" aria-label="Breadcrumb">
-          <a href={meta?.tier === "free" ? "/" : "/summit"}>
-            ← {meta?.tier === "free" ? "Home" : "All Summit sessions"}
+          <a href={meta?.tier === "free" ? "/" : classroomHref}>
+            ← {meta?.tier === "free" ? "Home" : classroomLabel}
           </a>
           <a href="/learn">My learning</a>
         </nav>
@@ -241,14 +247,14 @@ function ClassroomSession({
               ) : (
                 <a
                   className="academy-button"
-                  href={academyJoinHref(lessonId === "free-webinar" ? "/class" : "/summit")}
+                  href={joinHref}
                 >
-                  Sign in or join free
+                  {accelerator ? "Sign in to Accelerator" : "Sign in or join free"}
                 </a>
               )}
               {session.email && meta?.tier !== "free" ? (
-                <a className="academy-text-button" href="/summit">
-                  Explore access
+                <a className="academy-text-button" href={accelerator ? "/redeem" : "/summit"}>
+                  {accelerator ? "Activate your Accelerator access" : "Explore access"}
                 </a>
               ) : null}
             </div>
@@ -300,7 +306,7 @@ function ClassroomSession({
                               : "You can start with the AI notes and activity below."}
                       </p>
                       {!session.email ? (
-                        <a href={academyJoinHref(lessonId === "free-webinar" ? "/class" : "/summit")}>
+                        <a href={joinHref}>
                           {accountRequired || media
                             ? "Create a free account or sign in →"
                             : "Join the free classroom →"}
@@ -805,12 +811,12 @@ function ClassroomSession({
                 ) : (
                   <section className="academy-callout">
                     <div>
-                      <p className="academy-eyebrow">Summit sessions</p>
+                      <p className="academy-eyebrow">{accelerator ? "Accelerator classes" : "Summit sessions"}</p>
                       <h2>Choose your next session.</h2>
                     </div>
                     <div className="academy-actions">
-                      <a className="academy-text-button" href="/summit">
-                        All Summit sessions →
+                      <a className="academy-text-button" href={classroomHref}>
+                        {classroomLabel} →
                       </a>
                       <a className="academy-text-button" href="/redeem">
                         Upgrade with a code →
