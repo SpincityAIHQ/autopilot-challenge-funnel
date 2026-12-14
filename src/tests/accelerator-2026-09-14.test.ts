@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { LESSONS, tierAllows } from "@/lib/academy";
+import { LESSONS, listedLessons, tierAllows } from "@/lib/academy";
 import { lessonContent, scoreAnswers } from "@/lib/academy-content.server";
 import { CLASS_2026_09_14_ID } from "@/lib/academy-class-2026-09-14.server";
 
@@ -27,7 +27,8 @@ describe("September 14 Accelerator class", () => {
       "implementation-lab",
     ])
       expect(LESSONS.some((l) => l.id === id)).toBe(true);
-    expect(LESSONS.filter((l) => l.kind === "session").length).toBe(22);
+    // Unreleased supplemental media must not alter the default 22-session catalogue.
+    expect(listedLessons([]).filter((l) => l.kind === "session").length).toBe(22);
     expect(LESSONS.filter((l) => l.kind === "lesson").length).toBe(10);
   });
 

@@ -221,10 +221,32 @@ const DATED_REPLAYS: LessonMeta[] = [
     envKey: envKeyFor("accelerator-class-14"),
   },
 ];
+// Date-keyed make-up replays; do not renumber or replace the numbered classes.
+// Only high-level public metadata belongs here. The player binding stays server-side.
+export const SUPPLEMENTAL_REPLAYS: LessonMeta[] = [
+  ["2026-09-23", "September 23", "Emergency Lab 2: Finish & Test", "Test a workflow before calling it finished."],
+  ["2026-10-29", "October 29", "Offer Experience and the DIY/DWY/DFY Ladder", "Distinguish three levels of customer support."],
+  ["2026-11-30", "November 30", "Clear Assignments and Question-Led Articles", "Turn a customer question into a clear content assignment."],
+  ["2026-12-07", "December 7", "Messaging and Content Handoffs", "Define a useful handoff between content roles."],
+  ["2026-12-10", "December 10", "One Workflow, Real Proof", "Define what would count as proof that a workflow works."],
+  ["2026-12-14", "December 14", "Holiday Offers and the Path from Ad to Article", "Match an offer tier to a buyer’s needs and connect the ad to a useful article."],
+].map(([date, label, title, skill]) => {
+  const id = `accelerator-${date}`;
+  return { id, title, stage: `Accelerator · ${label}, 2026`, summary: skill, skill,
+    tier: "accelerator", kind: "session", envKey: envKeyFor(id) };
+});
+const supplementalIds = new Set(SUPPLEMENTAL_REPLAYS.map((l) => l.id));
+export function isSupplementalReplay(id: string) {
+  return supplementalIds.has(id);
+}
+export function listedLessons(connected: readonly string[]) {
+  return LESSONS.filter((l) => !isSupplementalReplay(l.id) || connected.includes(l.id));
+}
 export const LESSONS: LessonMeta[] = [
   ...CORE.map((l) => ({ ...l, kind: "lesson" as const, envKey: envKeyFor(l.id) })),
   ...ACCELERATOR_DAYS,
   ...DATED_REPLAYS,
+  ...SUPPLEMENTAL_REPLAYS,
 ];
 export function lessonHref(id: string) {
   return id === "free-webinar" ? "/class" : `/lesson/${id}`;
