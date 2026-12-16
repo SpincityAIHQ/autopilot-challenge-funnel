@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { focusMoment, getLessonFocus, subscribeLessonFocus } from "@/lib/playhead";
 import { GuideAvatar } from "./AcademyFrame";
 import { useRouterState } from "@tanstack/react-router";
 import { academyJoinHref } from "@/lib/academy-navigation";
@@ -31,6 +32,15 @@ function ThothSession({ session }: { session: ReturnType<typeof useAcademySessio
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [thread, setThread] = useState<{ role: "user" | "spin"; text: string }[]>([]);
+  // Inside a lesson the guide starts on that lesson, not an older suggestion.
+  const openLesson = useSyncExternalStore(
+    subscribeLessonFocus,
+    () => getLessonFocus()?.lessonId ?? null,
+    () => null,
+  );
+  useEffect(() => {
+    if (openLesson) setLesson(openLesson);
+  }, [openLesson]);
   const lock = useRef(false);
   const mounted = useRef(true);
 
@@ -47,8 +57,10 @@ function ThothSession({ session }: { session: ReturnType<typeof useAcademySessio
       .then((c) => {
         if (!mounted.current) return;
         setContext(c);
-        if (c.guidance?.lessonId) setLesson(c.guidance.lessonId);
-        if (c.lessons.length && !c.lessons.some((l) => l.id === (c.guidance?.lessonId ?? lesson)))
+        const here = getLessonFocus()?.lessonId;
+        const preferred = here && c.lessons.some((l) => l.id === here) ? here : c.guidance?.lessonId;
+        if (preferred) setLesson(preferred);
+        if (c.lessons.length && !c.lessons.some((l) => l.id === (preferred ?? lesson)))
           setLesson(c.lessons[0].id);
       })
       .catch((e) => {
@@ -78,6 +90,8 @@ function ThothSession({ session }: { session: ReturnType<typeof useAcademySessio
         question: q,
         aiConsent: true,
         guide: "thoth",
+        // Only when the question is about the lesson that is open right now.
+        ...(focusMoment(lesson) ? { moment: focusMoment(lesson) } : {}),
       });
       if (mounted.current) setThread((t) => [...t, { role: "spin", text: r.answer }]);
     } catch (e) {

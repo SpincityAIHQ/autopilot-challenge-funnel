@@ -1811,39 +1811,81 @@ a.academy-day:hover {
   margin-top: 0 !important;
 }
 .academy-transcript-list {
-  max-height: 420px;
+  max-height: min(420px, 60vh);
   overflow: auto;
   padding: 4px 8px 12px;
   display: grid;
   gap: 2px;
 }
-.academy-transcript-list button {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  gap: 12px;
+.academy-transcript-list button,
+.academy-transcript-list p {
+  display: block;
   width: 100%;
+  margin: 0;
   text-align: left;
-  padding: 7px 8px;
+  padding: 7px 10px;
   background: transparent;
   border: 0;
+  border-left: 3px solid transparent;
   border-radius: 8px;
   color: #d3dcd7;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  cursor: pointer;
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
-.academy-transcript-list button:hover:not(:disabled) {
+.academy-transcript-list button {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.academy-transcript-list button:hover {
   background: rgba(94, 240, 176, 0.07);
   color: var(--ap-text);
 }
-.academy-transcript-list button[data-hit="true"] {
-  background: rgba(233, 200, 116, 0.08);
+.academy-transcript-list button:focus-visible {
+  outline: 2px solid var(--ap-gold);
+  outline-offset: -2px;
 }
-.academy-transcript-list time {
-  font-family: var(--ap-mono);
-  font-size: 0.72rem;
+.academy-transcript-list [data-active] {
+  background: rgba(94, 240, 176, 0.12);
+  border-left-color: rgb(94, 240, 176);
+  color: var(--ap-text);
+}
+.academy-transcript-list mark {
+  background: rgba(233, 200, 116, 0.28);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.academy-transcript-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+.academy-transcript-tools .academy-check {
+  margin: 0;
+}
+.academy-transcript-more {
+  display: block;
+  margin: 0 16px 6px;
+  padding: 6px 0;
+  background: none;
+  border: 0;
   color: var(--ap-gold);
-  padding-top: 3px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.academy-transcript-count {
+  padding: 0 16px 12px;
+  margin: 0;
+}
+.academy-transcript-count:empty {
+  display: none;
 }
 .academy-player {
   border-radius: 14px;

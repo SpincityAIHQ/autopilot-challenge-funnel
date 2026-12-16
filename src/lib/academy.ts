@@ -619,7 +619,7 @@ export type LessonContent = {
   questions: { id: string; prompt: string; choices: string[] }[];
   workbook: { id: string; label: string; hint: string }[];
   media: LessonMedia | null;
-  /** Timed transcript cues when a transcript is connected. Every word, with its time. */
+  /** Caption cues when a transcript is connected. Machine captions, not verified verbatim speech. */
   transcript?: TranscriptCue[] | null;
   /** Provenance and privacy note for the recording's teaching source. */
   sourceNote?: string | null;
@@ -630,4 +630,10 @@ export type LessonContent = {
   /** Honest, lesson-specific status shown when no recording is attached. */
   mediaNotice?: string | null;
 };
-export type TranscriptCue = { start: number; end: number; text: string };
+export type TranscriptCue = {
+  start: number;
+  end: number;
+  text: string;
+  /** Start of each written word, only when the caption file itself timed the words. */
+  words?: number[];
+};

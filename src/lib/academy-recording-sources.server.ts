@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { LessonMeta, TranscriptCue } from "./academy";
 import { configuredVimeo } from "./academy-media.server";
-import { MAX_TRANSCRIPT_CHARACTERS, parseTranscript } from "./transcript";
+import { MAX_TRANSCRIPT_CHARACTERS, parseSpeechCues, parseTranscript } from "./transcript";
 
 /** Reads use the service client. The public catalogue requests metadata only. */
 export type RecordingSourceProjection = "metadata" | "transcript" | "content";
@@ -22,6 +22,8 @@ export type RecordingTranscriptSource = {
   sourceNote: string;
   timing: "media" | "source_landmarks";
   cues: TranscriptCue[];
+  /** Unmerged caption cues for playback; only when the row's clock is the recording's. */
+  speech?: TranscriptCue[] | null;
 };
 export type RecordingLessonSource = Omit<RecordingTranscriptSource, "cues"> & {
   /** Null for approved untimed notes when the spoken transcript is missing. */
@@ -98,7 +100,14 @@ function transcriptSource(source: NonNullable<Awaited<ReturnType<typeof readSour
   try {
     const cues = parseTranscript(row.source_vtt);
     if (!cues.length) return null;
+    // A source-transcript clock is never a playback clock: no speech timing.
+    let speech: TranscriptCue[] | null = null;
+    if (row.timing_basis === "media") {
+      try { speech = parseSpeechCues(row.source_vtt); } catch { speech = null; }
+      if (!speech?.length) speech = null;
+    }
     return {
+      speech,
       metadata: resolved,
       sourceDate: row.source_date as string,
       sourceNote: row.source_note,

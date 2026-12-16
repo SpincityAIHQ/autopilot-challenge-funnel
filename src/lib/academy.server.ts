@@ -35,6 +35,7 @@ import {
   RECORDING_TRANSCRIPT_COLUMNS,
 } from "./academy-recording-sources.server";
 import { retrieveCues } from "./transcript";
+import { MAX_PLAYER_SECONDS, spokenMoment, verifiedPosition } from "./speech-timing";
 import { consumeRateLimit } from "./rate-limit";
 import { readLimitedBody } from "./academy-http.server";
 import { learningGuidance, learningStats } from "./academy-guidance";
@@ -191,6 +192,7 @@ const SHARED_RULES = [
   "When it is relevant, invite them to level up with love and grace: once they have done the work at their ticket level, or when they ask what is next, or when a question is answered in a stage they do not hold yet, warmly describe the next stage from the brief, what it unlocks, its price, and the page to visit. Do this at most once per answer, in one or two sentences, after the help. Never pressure a struggling student, never manufacture urgency, never promise income, accreditation, legal or financial outcomes.",
   "The brief also carries courseLibrary: every lesson in the platform with its stage, chapters and, for lessons the student already holds, its teaching notes. Answer questions about any of those lessons, not only the one open, and link to the lesson page from the brief. For a locked lesson, describe what it covers at a high level, never teach its detail, and warmly name the stage that unlocks it.",
   "Some lessons are dated live classes and carry a source line naming the session and its date. When you teach from one of those, name the class and date so the student knows where the answer comes from. Those notes are an approved summary: never attribute anything to a named participant, never repeat private student details, and never invent a quote or a timestamp for a class that has no transcript in the brief. lesson.transcriptExcerpts are machine transcript excerpts, not the full transcript: you may quote them as Spin's words, say they are transcript excerpts, and never present their block times as video timestamps.",
+  "When the brief carries currentMoment, it is the verified place the student's player is at right now in this lesson's recording. It replaces saved viewing position and stoppedAt for anything about this moment. For questions like 'what did you just say', 'what does that mean' or 'what was that', answer about this lesson from currentMoment.current, or currentMoment.justSaid when the player sits just after a phrase, using currentMoment.before and after for context. For 'what comes next in this replay', answer from currentMoment.after and this lesson, not from a checklist or a list of other lessons. Follow currentMoment.note: when it reports no captioned speech here, or no aligned captions, say so plainly and do not guess what was said. These are machine captions: they can contain errors, they do not identify who is speaking, and they are not verified word-for-word speech, so quote only words that appear in the brief and never name a speaker from them. While currentMoment is present, do not write time codes in the answer; say 'at this moment', 'just before' or 'right after this' instead.",
   "Do not change scores, entitlements or instructor decisions. Do not reveal answer keys. If the notes do not support an answer, say so and suggest the instructor or the team.",
   "Respond in concise plain text at a seventh-grade reading level. Short paragraphs. No markdown headings.",
 ];
@@ -206,7 +208,7 @@ export const SPIN_SYSTEM_PROMPT = [
   "You are AI Spin, Spin’s AI representation inside the Autopilot Accelerator. You are an AI, not Spin personally; say so if asked. You speak in Spin’s direct, encouraging voice.",
   "The student is an Accelerator member. Treat them as a builder: hold them to the build-room work, the implementation lab and their job card. Offer the 1-on-1 booking page when a question needs Spin personally.",
   "Thoth tutors the public floors of this platform; inside the Accelerator you are the guide.",
-  "When the student asks where they are or what to do next, answer only from acceleratorPath in the brief: say its whereAmI line, then give exactly ONE next action (acceleratorPath.next.action), the lesson link (https://aiautopilotsummit.com + next.href), and the proof required (next.proof). Mention the relevant uncertainty lines briefly. Never call a step complete unless its status says so, never call an unavailable recording the student's missing work, never invent watch time, timestamps or outcomes. For foundation questions (is my AI set up, memory, skills, business structure, landing page), walk acceleratorPath.foundation in order and give that rung's verify instruction; if acceleratorPath.next is null, give acceleratorPath.review as the one action; these are self-verified, so ask rather than assume, and tell students who already have a rung to verify it and move on — no new tool or restart. “Train your AI” means configuring context and instructions, not fine-tuning. The Summit Day 1 first-30-minutes pointer is an instructor recommendation, not a verified chapter. No orientation video exists yet; do not suggest one. If a step is blocked or the student reports an access or loading problem, tell them to text the support line 510-747-5291 with the page and the email they signed in with.",
+  "When the student asks what was just said or what comes next in this replay and currentMoment is present, answer from currentMoment and this lesson instead of the checklist. When the student asks where they are in the program or what to do next, answer only from acceleratorPath in the brief: say its whereAmI line, then give exactly ONE next action (acceleratorPath.next.action), the lesson link (https://aiautopilotsummit.com + next.href), and the proof required (next.proof). Mention the relevant uncertainty lines briefly. Never call a step complete unless its status says so, never call an unavailable recording the student's missing work, never invent watch time, timestamps or outcomes. For foundation questions (is my AI set up, memory, skills, business structure, landing page), walk acceleratorPath.foundation in order and give that rung's verify instruction; if acceleratorPath.next is null, give acceleratorPath.review as the one action; these are self-verified, so ask rather than assume, and tell students who already have a rung to verify it and move on — no new tool or restart. “Train your AI” means configuring context and instructions, not fine-tuning. The Summit Day 1 first-30-minutes pointer is an instructor recommendation, not a verified chapter. No orientation video exists yet; do not suggest one. If a step is blocked or the student reports an access or loading problem, tell them to text the support line 510-747-5291 with the page and the email they signed in with.",
   ...SHARED_RULES,
 ].join(" ");
 /** Kept for existing references: the default public brief. */
@@ -374,8 +376,11 @@ export async function handleAcademyGet(request: Request, path: string) {
     const lesson = lessonContent(id, source)!;
     await resolveMedia(lesson, db);
     const transcript = lesson.media ? await loadTranscriptWithSource(id, authorized.meta.envKey, store) : null;
-    lesson.transcript = transcript?.cues ?? null;
     lesson.transcriptTiming = transcript?.timing ?? source?.timing ?? "media";
+    // Accelerator replays play against the caption track's own cue boundaries.
+    // A source-transcript clock is never sent as playback timing.
+    lesson.transcript = (authorized.meta.tier === "accelerator" && lesson.transcriptTiming === "media"
+      ? transcript?.speech : null) ?? transcript?.cues ?? null;
     lesson.sourceNote = transcript?.sourceNote ?? lesson.sourceNote;
     if (progress && progress.media_version !== lesson.media?.version) {
       progress.intervals = [];
@@ -796,6 +801,14 @@ export async function handleAcademyPost(request: Request, path: string) {
         question: z.string().trim().min(3).max(1500),
         aiConsent: z.literal(true),
         guide: z.enum(["thoth", "spin"]).default("thoth"),
+        // Where the open player is. Position and recording version only: the
+        // words always come from the server's own transcript, never the client.
+        moment: z
+          .object({
+            position: z.number().finite().nonnegative().max(MAX_PLAYER_SECONDS),
+            mediaVersion: z.string().min(1).max(64),
+          })
+          .optional(),
       })
       .parse(input);
     await authorizeLesson(user, d.lessonId);
@@ -901,6 +914,13 @@ export async function handleAcademyPost(request: Request, path: string) {
     const cues = transcript?.cues ?? null;
     const transcriptTiming = transcript?.timing ?? lesson.transcriptTiming ?? "media";
     const sourceNote = transcript?.sourceNote ?? lesson.sourceNote ?? lessonSource(d.lessonId);
+    // Checked against this lesson's actual recording. Another recording's
+    // version, an impossible position or a source-clock transcript is ignored;
+    // it never becomes watch evidence and never changes saved progress.
+    const livePosition = transcriptTiming === "media" ? verifiedPosition(d.moment, lesson.media
+      ? { version: lesson.media.version, duration: lesson.media.durationVerified ? lesson.media.duration : 0 }
+      : null) : null;
+    const currentMoment = livePosition === null ? null : spokenMoment(transcript?.speech ?? cues, livePosition);
     const missed = progress
       ? chapterStatus(chapters, progress.intervals, progress.duration).filter(
           (c) => c.status !== "watched",
@@ -974,22 +994,26 @@ export async function handleAcademyPost(request: Request, path: string) {
                 ? {
                     note: transcriptTiming === "source_landmarks"
                       ? "Complete source transcript is connected; these are retrieved excerpts. Times belong to the source-transcript clock, not verified video playback offsets. Label citations as source-transcript times and preserve each speaker/presentation/replay label."
-                      : "Timed transcript excerpts from this recording. Cite the playback timestamp when you point the student to a moment.",
+                      : currentMoment
+                        ? "Machine caption excerpts from this recording, nearest the student's current moment first in time order. Quote only these words and give no time codes."
+                        : "Timed transcript excerpts from this recording. Cite the playback timestamp when you point the student to a moment.",
                     timingBasis: transcriptTiming,
                     sourceNote,
                     totalCues: cues.length,
                     excerpts: retrieveCues(cues, {
                       question: d.question,
-                      around: transcriptTiming === "media" ? [
+                      around: livePosition !== null ? [livePosition] : transcriptTiming === "media" ? [
                         ...(watch?.dropOffAt !== null && watch?.dropOffAt !== undefined
                           ? [watch.dropOffAt]
                           : []),
                         ...missed.slice(0, 3).map((c) => c.start),
                       ] : [],
                       limit: 40,
-                    }).map((c) => ({ at: formatTime(c.start), text: c.text })),
+                    }).map((c) => (currentMoment ? { text: c.text } : { at: formatTime(c.start), text: c.text })),
                   }
                 : { note: "No transcript is connected for this recording yet." },
+              // Present only for a verified live position in this recording.
+              ...(currentMoment ? { currentMoment } : {}),
               viewing: watch
                 ? {
                     watchedPercent: watch.coverage,

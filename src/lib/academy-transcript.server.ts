@@ -1,5 +1,5 @@
 import { LESSONS, type TranscriptCue } from "./academy";
-import { MAX_TRANSCRIPT_CHARACTERS, parseTranscript } from "./transcript";
+import { MAX_TRANSCRIPT_CHARACTERS, parseSpeechCues, parseTranscript } from "./transcript";
 import { createHash } from "node:crypto";
 import { configuredVimeo } from "./academy-media.server";
 import { loadRecordingTranscriptSource, type RecordingSourceStore } from "./academy-recording-sources.server";
@@ -15,7 +15,7 @@ import { loadRecordingTranscriptSource, type RecordingSourceStore } from "./acad
  * 4. A transcript bundled with the server build under src/lib/transcripts/<slot-id>.vtt.
  * Results are cached ten minutes. Nothing here reaches the client bundle.
  */
-const cache = new Map<string, { cues: TranscriptCue[] | null; at: number }>();
+const cache = new Map<string, { cues: TranscriptCue[] | null; speech: TranscriptCue[] | null; at: number }>();
 const TTL = 600000;
 function completeText(text: string): string | null {
   return text.length <= MAX_TRANSCRIPT_CHARACTERS ? text : null;
@@ -125,9 +125,24 @@ export async function loadTranscript(
 }
 export type LoadedTranscript = {
   cues: TranscriptCue[] | null;
+  /**
+   * The same caption track with its raw cue boundaries, for playback only.
+   * Null whenever the clock is not the recording's own.
+   */
+  speech: TranscriptCue[] | null;
   timing: "media" | "source_landmarks";
   sourceNote: string | null;
 };
+/** Raw boundaries of an already validated caption text; never a partial track. */
+function speechCues(text: string | null, cues: TranscriptCue[] | null): TranscriptCue[] | null {
+  if (!text || !cues?.length) return null;
+  try {
+    const speech = parseSpeechCues(text);
+    return speech.length ? speech : null;
+  } catch {
+    return null;
+  }
+}
 /** Preserve source-clock provenance without changing the compatibility loader. */
 export async function loadTranscriptWithSource(
   id: string,
@@ -136,7 +151,8 @@ export async function loadTranscriptWithSource(
 ): Promise<LoadedTranscript> {
   const version = recordingVersion(envKey);
   const key = `${id}:${version}:${configuredVimeo(envKey)?.id ?? ""}`;
-  const result = (cues: TranscriptCue[] | null): LoadedTranscript => ({ cues, timing: "media", sourceNote: null });
+  const result = (cues: TranscriptCue[] | null, speech: TranscriptCue[] | null = null): LoadedTranscript =>
+    ({ cues, speech: cues ? speech : null, timing: "media", sourceNote: null });
   let text: string | null = null;
   try {
     // Recheck the authoritative row before reading any fallback or cache.
@@ -146,17 +162,18 @@ export async function loadTranscriptWithSource(
       let cues: TranscriptCue[] | null = null;
       try { cues = privateSource.text ? parseTranscript(privateSource.text) : null; } catch { /* Reject unsupported source. */ }
       if (!cues?.length) cues = null;
-      return result(cues);
+      return result(cues, speechCues(privateSource.text, cues));
     }
     const meta = LESSONS.find((lesson) => lesson.id === id && lesson.envKey === envKey);
     const recordingSource = meta ? await loadRecordingTranscriptSource(meta, db) : null;
     if (recordingSource) return {
       cues: recordingSource.cues,
+      speech: recordingSource.timing === "media" ? recordingSource.speech ?? null : null,
       timing: recordingSource.timing,
       sourceNote: recordingSource.sourceNote,
     };
     const hit = cache.get(key);
-    if (hit && Date.now() - hit.at < TTL) return result(hit.cues);
+    if (hit && Date.now() - hit.at < TTL) return result(hit.cues, hit.speech);
     const url = process.env[`ACADEMY_TRANSCRIPT_${envKey}`];
     if (url) text = await fetchText(new URL(url));
     if (!text) text = await vimeoCaptions(envKey);
@@ -178,8 +195,9 @@ export async function loadTranscriptWithSource(
   let cues: TranscriptCue[] | null = null;
   try { cues = text ? parseTranscript(text) : null; } catch { /* Reject unsupported source. */ }
   if (cues && !cues.length) cues = null;
-  cache.set(key, { cues, at: Date.now() });
-  return result(cues);
+  const speech = speechCues(text, cues);
+  cache.set(key, { cues, speech, at: Date.now() });
+  return result(cues, speech);
 }
 
 

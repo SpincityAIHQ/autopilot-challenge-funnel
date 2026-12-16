@@ -159,3 +159,33 @@ export function createPlayerHealth() {
     },
   };
 }
+
+/**
+ * Jumps requested from the transcript or key moments. A jump asked for before
+ * the player has answered is held, exact to the fraction, and applied once the
+ * player is listening, ahead of the saved resume point. The resume point is
+ * applied at most once per mounted recording.
+ */
+export type PlayerJump = { at: number; play: boolean };
+export function createSeekQueue() {
+  let pending: PlayerJump | null = null;
+  let settled = false;
+  return {
+    /** Returns the jump to perform now, or null when it was queued or invalid. */
+    request(at: number, play: boolean, ready: boolean): PlayerJump | null {
+      if (!Number.isFinite(at)) return null;
+      const jump = { at: Math.max(0, at), play };
+      if (ready) return jump;
+      pending = jump;
+      return null;
+    },
+    /** First proof the player is listening. Returns what to apply, if anything. */
+    settle(resume: number): { jump: PlayerJump | null; resume: number | null } {
+      const jump = pending;
+      pending = null;
+      const first = !settled;
+      settled = true;
+      return { jump, resume: !jump && first && resume > 0 ? resume : null };
+    },
+  };
+}

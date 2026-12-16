@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { AcademyFrame, GuideAvatar } from "./AcademyFrame";
 import { TrackedLessonVideo } from "./TrackedLessonVideo";
@@ -15,7 +15,10 @@ import {
   type LessonProgress,
   type Ticket,
 } from "@/lib/academy";
-import { keywords } from "@/lib/transcript";
+import { LessonTranscript } from "./LessonTranscript";
+import { clearLessonFocus, createPlayhead, setLessonFocus } from "@/lib/playhead";
+import { playerMoment } from "@/lib/speech-timing";
+import type { TranscriptCue } from "@/lib/academy";
 import { academyApi, useAcademySession, useCatalogue } from "@/lib/academy-client";
 import { academyJoinHref } from "@/lib/academy-navigation";
 
@@ -29,7 +32,7 @@ export function AcademyClassroom({ lessonId }: { lessonId: string }) {
     />
   );
 }
-type Seek = { at: number; nonce: number } | null;
+type Seek = { at: number; nonce: number; play?: boolean } | null;
 function ClassroomSession({
   lessonId,
   session,
@@ -64,8 +67,9 @@ function ClassroomSession({
   const [tutorReady, setTutorReady] = useState(false);
   const [tutorProvider, setTutorProvider] = useState("");
   const [seek, setSeek] = useState<Seek>(null);
-  const [search, setSearch] = useState("");
-  const [transcriptVisible, setTranscriptVisible] = useState(800);
+  // Live player position, outside React state: a time update never re-renders the classroom.
+  const playhead = useMemo(() => createPlayhead(), []);
+  const stableCues = useRef<{ key: string; cues: TranscriptCue[] } | null>(null);
   const [panel, setPanel] = useState<"notes" | "book" | "spin">("notes");
   const [accountRequired, setAccountRequired] = useState(false);
   async function load() {
@@ -154,6 +158,8 @@ function ClassroomSession({
         question: q,
         aiConsent,
         guide: guide.id,
+        // Position and recording version only; the server checks both.
+        ...(liveMoment() ? { moment: liveMoment() } : {}),
       });
       setThread((t) => [...t, { role: "spin", text: r.answer }]);
     } catch (e) {
@@ -169,12 +175,13 @@ function ClassroomSession({
   // Written class notes: no player, no watch map and no recording status.
   const written = lesson?.written === true && !media;
   const canSeek = Boolean(media && media.provider === "vimeo" && session.email);
-  const jump = (at: number) => {
-    setSeek({ at, nonce: Date.now() });
-    document
-      .getElementById("academy-player")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const jump = useCallback((at: number, reveal = true) => {
+    setSeek((prev) => ({ at, nonce: (prev?.nonce ?? 0) + 1 }));
+    if (reveal)
+      document
+        .getElementById("academy-player")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   const moments = useMemo(
     () =>
       chapterStatus(
@@ -184,32 +191,32 @@ function ClassroomSession({
       ),
     [media?.chapters, progress?.intervals, progress?.duration, media?.duration],
   );
-  const transcript = lesson?.transcript ?? null;
   const sourceLandmarks = lesson?.transcriptTiming === "source_landmarks";
-  const canSeekTranscript = canSeek && !sourceLandmarks;
-  const hits = useMemo(() => {
-    const terms = keywords(search);
-    if (!terms.length || !transcript) return new Set<number>();
-    return new Set(
-      transcript
-        .filter((c) => {
-          const w = c.text.toLowerCase();
-          return terms.some((t) => w.includes(t));
-        })
-        .map((c) => c.start),
-    );
-  }, [search, transcript]);
-  const transcriptMatches = useMemo(() => {
-    const searching = keywords(search).length > 0;
-    return (transcript ?? []).filter((c) => !searching || hits.has(c.start));
-  }, [search, transcript, hits]);
+  // Saving progress reloads the lesson; keep the same caption list when the
+  // recording and its captions are unchanged so the transcript is not rebuilt.
+  const loaded = lesson?.transcript ?? null;
+  const cueKey = loaded
+    ? `${lessonId}:${media?.version ?? ""}:${lesson?.transcriptTiming ?? ""}:${loaded.length}:${loaded[0]?.start ?? ""}:${loaded.at(-1)?.end ?? ""}:${loaded.at(-1)?.text.length ?? ""}`
+    : "";
+  if (!loaded) stableCues.current = null;
+  else if (stableCues.current?.key !== cueKey) stableCues.current = { key: cueKey, cues: loaded };
+  const transcript = stableCues.current?.cues ?? null;
+  // Captions follow the player only for a recording clock. Source landmarks are never seekable.
+  const speechTimed = Boolean(media && media.provider === "vimeo" && !sourceLandmarks);
+  const canSeekTranscript = canSeek && speechTimed;
+  const mediaVersion = speechTimed ? media?.version ?? null : null;
+  const liveMoment = () => playerMoment(playhead.get().seconds, mediaVersion);
+  // The floating guide defaults to the lesson that is open and its current moment.
+  useEffect(() => {
+    playhead.reset();
+    setLessonFocus({ lessonId, mediaVersion, playhead: mediaVersion ? playhead : null });
+    return () => clearLessonFocus(lessonId);
+  }, [lessonId, mediaVersion, playhead]);
   const prompts = [
     watch.dropOffAt !== null && watch.coverage > 0
       ? `I stopped at ${formatTime(watch.dropOffAt)}. What did I miss?`
       : "What is the one thing I should take from this lesson?",
-    transcript
-      ? "Where in the video does Spin explain the job card?"
-      : "Help me apply this to my business.",
+    transcript && speechTimed ? "What was just said here?" : "Help me apply this to my business.",
     "What is my next step?",
   ];
   return (
@@ -277,6 +284,7 @@ function ClassroomSession({
                       media={media}
                       resume={progress?.position}
                       seekTo={seek}
+                      playhead={playhead}
                       onSaved={() => void load()}
                       onError={setStatus}
                     />
@@ -370,7 +378,7 @@ function ClassroomSession({
                 ) : (
                   <span>
                     Transcript{" "}
-                    <strong>{transcript ? `${transcript.length} cues` : "Not yet"}</strong>
+                    <strong>{transcript ? "Searchable" : "Not yet"}</strong>
                   </span>
                 )}
                 </div>
@@ -383,11 +391,11 @@ function ClassroomSession({
                       "01",
                       written ? "Class notes" : "AI Notes",
                       written ? "Notes, examples, worksheets and self-check" : transcript
-                        ? sourceLandmarks ? "Search the class transcript" : "Every word, timed"
+                        ? sourceLandmarks ? "Search the class transcript" : "Notes and searchable captions"
                         : "Notes and key moments",
                     ],
                     ["book", "02", "Activity Sheet", "Job card and knowledge check"],
-                    ["spin", "03", `Ask ${guide.name}`, written ? "Ask about the notes and exercises" : `${guide.name} knows where you stopped`],
+                    ["spin", "03", `Ask ${guide.name}`, written ? "Ask about the notes and exercises" : transcript && speechTimed ? "Ask about this moment or the whole lesson" : "Ask about this lesson"],
                   ] as const
                 )
                   .filter(([k]) => !(isSession && k === "book"))
@@ -428,8 +436,10 @@ function ClassroomSession({
                           : transcript
                           ? sourceLandmarks
                             ? "Search the class transcript. Its source timestamps have not been aligned to the recording."
-                            : "Every word and its time. Tap a moment to jump the recording there."
-                          : "The approved notes for this recording. Timed moments appear once the transcript is connected."}
+                            : canSeekTranscript
+                              ? "Machine captions of this recording. Search a word or phrase and tap it to jump there. Captions can contain mistakes and do not show who is speaking."
+                              : "Machine captions of this recording. Search a word or phrase. Captions can contain mistakes and do not show who is speaking."
+                          : "The approved notes for this recording."}
                       </p>
                     </div>
                   </div>
@@ -485,55 +495,12 @@ function ClassroomSession({
                     ) : null}
                   </div>
                   {transcript ? (
-                    <details className="academy-transcript">
-                      <summary>
-                        Class transcript <span>{transcript.length} {sourceLandmarks ? "source blocks" : "timed cues"}</span>
-                      </summary>
-                      <div className="academy-transcript-search">
-                        <input
-                          type="search"
-                          value={search}
-                          onChange={(e) => {
-                            setSearch(e.target.value);
-                            setTranscriptVisible(800);
-                          }}
-                          placeholder="Search every word of this recording…"
-                          aria-label="Search the transcript"
-                        />
-                      </div>
-                      <div className="academy-transcript-list">
-                        {transcriptMatches
-                          .slice(0, transcriptVisible)
-                          .map((c) => (
-                            <button
-                              key={c.start}
-                              type="button"
-                              data-hit={hits.has(c.start)}
-                              disabled={!canSeekTranscript}
-                              onClick={() => jump(c.start)}
-                            >
-                              <time>{formatTime(c.start)}</time>
-                              <span>{c.text}</span>
-                            </button>
-                          ))}
-                      </div>
-                      {transcriptMatches.length === 0 ? (
-                        <p className="academy-muted">No matching transcript passages.</p>
-                      ) : (
-                        <p className="academy-muted" aria-live="polite">
-                          Showing {Math.min(transcriptVisible, transcriptMatches.length)} of{" "}
-                          {transcriptMatches.length} passages
-                        </p>
-                      )}
-                      {transcriptVisible < transcriptMatches.length ? (
-                        <button
-                          type="button"
-                          onClick={() => setTranscriptVisible((count) => count + 800)}
-                        >
-                          Show more transcript
-                        </button>
-                      ) : null}
-                    </details>
+                    <LessonTranscript
+                      cues={transcript}
+                      playhead={speechTimed ? playhead : null}
+                      onSeek={canSeekTranscript ? jump : undefined}
+                      landmarks={sourceLandmarks}
+                    />
                   ) : null}
                   {!lesson.paragraphs.length && !moments.length && !transcript ? (
                     <p className="academy-muted">
@@ -690,7 +657,9 @@ function ClassroomSession({
                         {tutorReady
                           ? written
                             ? `Ask ${guide.name} about these written notes and exercises.`
-                            : `${guide.name} knows your ticket, where you stopped, every timed word of this recording and what you have saved.`
+                            : transcript && speechTimed
+                              ? `${guide.name} can use your ticket, the moment your player is on, this recording’s machine captions and what you have saved.`
+                              : `${guide.name} can use your ticket, your saved viewing, this lesson’s notes and what you have saved.`
                           : `Your lesson guide is here. Sign in to talk to ${guide.name} when chat is connected.`}
                       </p>
                     </div>
@@ -769,7 +738,7 @@ function ClassroomSession({
                             maxLength={1500}
                             value={question}
                             onChange={(e) => setQuestion(e.target.value)}
-                            placeholder="Where does Spin explain the exception route?"
+                            placeholder={transcript && speechTimed ? "What did that last part mean?" : "Ask about this lesson…"}
                           />
                         </label>
                         <button

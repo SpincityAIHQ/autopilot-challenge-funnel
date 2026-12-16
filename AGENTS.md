@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Written Accelerator lessons: private notes come only from server-only `ACADEMY_STUDY_<KEY>` settings via `src/lib/academy-study.server.ts`; a study setting is never media, so `connected` stays recordings-only and `study` lists written slots. Why: notes and video identities must stay out of the repo, client code and public catalogue.
+- Speech timing: playback captions use `parseSpeechCues` (raw cue boundaries, real inline word times only) and reach the client only via the authorized lesson payload; the live player position lives in the `playhead` store, never React state; the tutor accepts only `{position, mediaVersion}` and resolves words server-side through `verifiedPosition`/`spokenMoment`; `source_landmarks` is never seekable. Why: exact, version-bound jumps without client-supplied transcript, watch credit or classroom re-renders.

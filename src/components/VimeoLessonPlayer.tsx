@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { mergeIntervals, type LessonMedia } from "@/lib/academy";
 import { academyApi } from "@/lib/academy-client";
-import { VIMEO_PLAYER_ORIGIN, WatchTracker, createPlayerHealth, parseVimeoMessage } from "@/lib/vimeo";
+import type { Playhead } from "@/lib/playhead";
+import { VIMEO_PLAYER_ORIGIN, WatchTracker, createPlayerHealth, createSeekQueue, parseVimeoMessage } from "@/lib/vimeo";
 import { VIMEO_PLAYER_SANDBOX } from "@/lib/video-embed";
 import { PLAYER_ERROR_NOTE, PLAYER_SILENT_NOTE } from "@/lib/vimeo";
 /**
@@ -23,6 +24,7 @@ export function VimeoLessonPlayer({
   media,
   resume = 0,
   seekTo,
+  playhead,
   onSaved,
   onError,
 }: {
@@ -30,7 +32,9 @@ export function VimeoLessonPlayer({
   media: LessonMedia;
   resume?: number;
   /** Changing this value asks the player to jump to that second (chapter clicks). */
-  seekTo?: { at: number; nonce: number } | null;
+  seekTo?: { at: number; nonce: number; play?: boolean } | null;
+  /** Receives the live position (playing, paused and after a seek) for this recording only. */
+  playhead?: Playhead;
   onSaved: () => void;
   onError: (message: string) => void;
 }) {
@@ -41,6 +45,9 @@ export function VimeoLessonPlayer({
   const lastSave = useRef(0);
   const busy = useRef(false);
   const ready = useRef(false);
+  // A jump asked for before the player answered. Kept exact (fractions
+  // included) and applied once, ahead of the saved resume point.
+  const seeks = useRef(createSeekQueue());
   const health = useRef(createPlayerHealth());
   const [note, setNote] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const send = (method: string, value?: unknown) => {
@@ -48,6 +55,21 @@ export function VimeoLessonPlayer({
       JSON.stringify(value === undefined ? { method } : { method, value }),
       VIMEO_PLAYER_ORIGIN,
     );
+  };
+  /** Move the player. Closing the span first means skipped material is never credited. */
+  const jump = (at: number, play: boolean) => {
+    tracker.current.close();
+    send("setCurrentTime", at);
+    if (play) send("play");
+    position.current = at;
+    playhead?.set(at);
+  };
+  /** First proof the player is listening: apply a queued jump, else the resume point, once. */
+  const settle = () => {
+    ready.current = true;
+    const next = seeks.current.settle(resume);
+    if (next.jump) jump(next.jump.at, next.jump.play);
+    else if (next.resume !== null) send("setCurrentTime", next.resume);
   };
   const subscribe = () => {
     for (const name of ["play", "pause", "ended", "timeupdate", "seeked", "error"])
@@ -110,17 +132,23 @@ export function VimeoLessonPlayer({
         case "error":
           break;
         case "ready":
-          ready.current = true;
           subscribe();
-          if (resume > 0) send("setCurrentTime", resume);
+          settle();
           break;
+        case "play": {
+          if (!ready.current) settle();
+          const s = Number(msg.data?.seconds);
+          if (Number.isFinite(s)) playhead?.set(s, false);
+          break;
+        }
         case "timeupdate": {
-          ready.current = true;
+          if (!ready.current) settle();
           const s = Number(msg.data?.seconds);
           const d = Number(msg.data?.duration);
           if (Number.isFinite(d) && d > 0) duration.current = d;
           if (!Number.isFinite(s)) break;
           position.current = s;
+          playhead?.set(s);
           tracker.current.observe(s);
           // First save comes quickly so a short viewing still counts, then every 15s.
           const gap = lastSave.current ? 15000 : 6000;
@@ -130,16 +158,26 @@ export function VimeoLessonPlayer({
         case "seeked": {
           tracker.current.close();
           const s = Number(msg.data?.seconds);
-          if (Number.isFinite(s)) position.current = s;
+          if (Number.isFinite(s)) {
+            position.current = s;
+            playhead?.set(s);
+          }
           break;
         }
-        case "pause":
+        case "pause": {
           tracker.current.close();
+          const s = Number(msg.data?.seconds);
+          if (Number.isFinite(s)) {
+            position.current = s;
+            playhead?.set(s, true);
+          }
           void save();
           break;
+        }
         case "ended":
           tracker.current.close();
           position.current = duration.current;
+          if (duration.current > 0) playhead?.set(duration.current, true);
           void save(true);
           break;
       }
@@ -178,14 +216,14 @@ export function VimeoLessonPlayer({
       document.removeEventListener("visibilitychange", onHide);
       t.close();
       void save();
+      // The next recording starts with no position, never this one's.
+      playhead?.reset();
     };
   }, [lessonId, media.version]);
   useEffect(() => {
-    if (seekTo && ready.current) {
-      tracker.current.close();
-      send("setCurrentTime", seekTo.at);
-      send("play");
-    }
+    if (!seekTo) return;
+    const now = seeks.current.request(seekTo.at, seekTo.play !== false, ready.current);
+    if (now) jump(now.at, now.play);
   }, [seekTo?.nonce]);
   return (
     <div className="academy-player">
