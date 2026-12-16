@@ -73,6 +73,7 @@ describe("Accelerator written study lessons", () => {
     expect(connectedSlots(LESSONS)).not.toContain(writtenMeta.id);
     const source = await loadLessonSource(writtenMeta, s);
     const lesson = lessonContent(writtenMeta.id, source)!;
+    expect(source?.timing).toBe("source_landmarks");
     expect(lesson.written).toBe(true);
     expect(lesson.media).toBeNull();
     expect(lesson.transcript).toBeUndefined();

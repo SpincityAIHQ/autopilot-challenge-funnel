@@ -110,7 +110,7 @@ export async function loadStudySource(meta: LessonMeta, store: RecordingSourceSt
     metadata: { title: meta.title, stage: meta.stage, summary: written.summary, skill: written.skill },
     sourceDate: date,
     sourceNote: written.sourceNote,
-    timing: "media",
+    timing: "source_landmarks",
     cues: null,
     notes: written.notes,
   };

@@ -331,7 +331,8 @@ function ClassroomSession({
                   compact
                 />
               ) : null}
-              <div className="academy-progress-strip" hidden={written}>
+              {!written ? (
+                <div className="academy-progress-strip">
                 <span>
                   Watched <strong>{progress?.duration ? `${watch.coverage}%` : "—"}</strong>
                 </span>
@@ -372,7 +373,8 @@ function ClassroomSession({
                     <strong>{transcript ? `${transcript.length} cues` : "Not yet"}</strong>
                   </span>
                 )}
-              </div>
+                </div>
+              ) : null}
               <div className="academy-switch" role="tablist" aria-label="Lesson sections">
                 {(
                   [
@@ -385,7 +387,7 @@ function ClassroomSession({
                         : "Notes and key moments",
                     ],
                     ["book", "02", "Activity Sheet", "Job card and knowledge check"],
-                    ["spin", "03", `Ask ${guide.name}`, `${guide.name} knows where you stopped`],
+                    ["spin", "03", `Ask ${guide.name}`, written ? "Ask about the notes and exercises" : `${guide.name} knows where you stopped`],
                   ] as const
                 )
                   .filter(([k]) => !(isSession && k === "book"))
@@ -686,7 +688,9 @@ function ClassroomSession({
                       <h2>Ask {guide.name}</h2>
                       <p>
                         {tutorReady
-                          ? `${guide.name} knows your ticket, where you stopped, every timed word of this recording and what you have saved.`
+                          ? written
+                            ? `Ask ${guide.name} about these written notes and exercises.`
+                            : `${guide.name} knows your ticket, where you stopped, every timed word of this recording and what you have saved.`
                           : `Your lesson guide is here. Sign in to talk to ${guide.name} when chat is connected.`}
                       </p>
                     </div>
@@ -781,7 +785,9 @@ function ClassroomSession({
                       </p>
                     </>
                   ) : (
-                    <div className="academy-tutor-reply">{nextStep(progress, meta?.kind)}</div>
+                    <div className="academy-tutor-reply">{written
+                      ? "Work through the example, complete the exercise and check your answers."
+                      : nextStep(progress, meta?.kind)}</div>
                   )}
                   <div className="academy-tutor-links">
                     {guide.id === "spin" ? (
@@ -794,7 +800,9 @@ function ClassroomSession({
                 </section>
                 <section className="academy-next">
                   <p className="academy-eyebrow">Your next step</p>
-                  <p>{nextStep(progress, meta?.kind)}</p>
+                  <p>{written
+                      ? "Work through the example, complete the exercise and check your answers."
+                      : nextStep(progress, meta?.kind)}</p>
                 </section>
                 {meta?.tier === "free" ? (
                   <section className="academy-card academy-card-gold academy-callout">

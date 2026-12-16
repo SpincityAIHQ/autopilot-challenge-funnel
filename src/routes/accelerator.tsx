@@ -31,9 +31,9 @@ function Accelerator() {
   ) ?? [];
   // Written lessons: configured notes with no recording. A slot that later gets
   // real media moves to the replay list above and is not shown twice.
-  const written = catalogue?.lessons.filter(
+  const written = (catalogue?.lessons.filter(
     (l) => (catalogue.study ?? []).includes(l.id) && !catalogue.connected.includes(l.id),
-  ) ?? [];
+  ) ?? []).sort((a, b) => a.id.localeCompare(b.id));
   const launchMeta = catalogue?.lessons.find((lesson) => lesson.id === LAUNCH_DAY.lessonId);
   const launchSource = launchMeta && launchMeta.title !== LESSONS.find((lesson) => lesson.id === LAUNCH_DAY.lessonId)?.title
     ? launchMeta : null;
