@@ -48,19 +48,29 @@ function metadata(row: Record<string, unknown>, videoId: string): RecordingMetad
 
 /** Identity comes from the slot's actual Vimeo configuration, never its class number. */
 async function readSource(meta: LessonMeta, store: RecordingSourceStore, projection: RecordingSourceProjection) {
-  if (meta.tier !== "accelerator" || !store.readRecordingSource) return null;
   const video = configuredVimeo(meta.envKey);
-  if (!video) return null;
+  return video ? readSourceByVideo(meta, video.id, store, projection) : null;
+}
+async function readSourceByVideo(meta: LessonMeta, videoId: string, store: RecordingSourceStore,
+  projection: RecordingSourceProjection, sourceDate?: string) {
+  if (meta.tier !== "accelerator" || !store.readRecordingSource) return null;
   try {
-    const result = await store.readRecordingSource(video.id, projection);
+    const result = await store.readRecordingSource(videoId, projection);
     if (result.error) return null; // Older deployments may not have the table yet.
     const row = object(result.data);
     if (!row) return null;
-    const resolved = metadata(row, video.id);
+    const resolved = metadata(row, videoId);
+    // A study lookup must name the row for this slot's own date, never another class.
+    if (sourceDate !== undefined && row.source_date !== sourceDate) return null;
     return resolved ? { row, resolved } : null;
   } catch {
     return null;
   }
+}
+
+/** Metadata-only existence check for a study slot's row. Returns nothing but a boolean. */
+export async function recordingSourceMatches(meta: LessonMeta, videoId: string, sourceDate: string, store: RecordingSourceStore) {
+  return (await readSourceByVideo(meta, videoId, store, "metadata", sourceDate)) !== null;
 }
 
 /** Safe for a signed-out catalogue: reads and returns high-level metadata only. */
@@ -108,7 +118,13 @@ export async function loadRecordingTranscriptSource(meta: LessonMeta, store: Rec
 
 /** Full notes are requested only inside an authorized lesson/tutor operation. */
 export async function loadRecordingLessonSource(meta: LessonMeta, store: RecordingSourceStore): Promise<RecordingLessonSource | null> {
-  const source = await readSource(meta, store, "content");
+  return lessonSource(await readSource(meta, store, "content"));
+}
+/** Study notes: the row is named by an exact video ID and must carry the slot's date. */
+export async function loadRecordingLessonSourceByVideo(meta: LessonMeta, videoId: string, sourceDate: string, store: RecordingSourceStore): Promise<RecordingLessonSource | null> {
+  return lessonSource(await readSourceByVideo(meta, videoId, store, "content", sourceDate));
+}
+function lessonSource(source: Awaited<ReturnType<typeof readSource>>): RecordingLessonSource | null {
   if (!source) return null;
   const { row, resolved } = source;
   // A notes-only record is explicit, not a malformed or partially imported

@@ -32,6 +32,7 @@ type Dashboard = {
   ticket: Ticket;
   nextOffer: Offer | null;
   connected: string[];
+  study?: string[];
   booking: { eligible: boolean; configured: boolean };
   stats: {
     lessonsStarted: number;
@@ -56,7 +57,7 @@ function LearningSession({ session }: { session: ReturnType<typeof useAcademySes
         .catch((e) => setError(e.message));
     else setData(null);
   }, [session.email]);
-  const visible = listedLessons(data?.connected ?? []).filter((l) =>
+  const visible = listedLessons([...(data?.connected ?? []), ...(data?.study ?? [])]).filter((l) =>
     group === "all"
       ? l.kind === "lesson" || (data?.ticket.accelerator ?? false)
       : group === "summit"
@@ -201,13 +202,17 @@ function LearningSession({ session }: { session: ReturnType<typeof useAcademySes
                         {unlocked
                           ? connected
                             ? "No viewing recorded yet."
-                            : "Recording not connected yet."
+                            : data.study?.includes(l.id)
+                              ? "Class notes and exercises."
+                              : "Recording not connected yet."
                           : "Unlocks with the matching ticket."}
                       </p>
                     )}
                     <p className="academy-muted">
                       {unlocked
-                        ? nextStep(p, l.kind)
+                        ? data.study?.includes(l.id)
+                          ? "Open the class notes and work through the exercises."
+                          : nextStep(p, l.kind)
                         : "Explore this next stage when you are ready."}
                     </p>
                     <a

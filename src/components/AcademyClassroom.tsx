@@ -166,6 +166,8 @@ function ClassroomSession({
   const guide = guideFor(ticket);
   const watch = watchSummary(progress);
   const media = lesson?.media ?? null;
+  // Written class notes: no player, no watch map and no recording status.
+  const written = lesson?.written === true && !media;
   const canSeek = Boolean(media && media.provider === "vimeo" && session.email);
   const jump = (at: number) => {
     setSeek({ at, nonce: Date.now() });
@@ -265,6 +267,7 @@ function ClassroomSession({
             </p>
           ) : (
             <>
+              {written ? null : (
               <div id="academy-player" className="academy-player-frame">
                 {media && session.email ? (
                   media.provider === "vimeo" ? (
@@ -318,6 +321,7 @@ function ClassroomSession({
 
                 )}
               </div>
+              )}
               {media && session.email ? (
                 <WatchMap
                   intervals={progress?.intervals ?? []}
@@ -327,7 +331,7 @@ function ClassroomSession({
                   compact
                 />
               ) : null}
-              <div className="academy-progress-strip">
+              <div className="academy-progress-strip" hidden={written}>
                 <span>
                   Watched <strong>{progress?.duration ? `${watch.coverage}%` : "—"}</strong>
                 </span>
@@ -375,8 +379,8 @@ function ClassroomSession({
                     [
                       "notes",
                       "01",
-                      "AI Notes",
-                      transcript
+                      written ? "Class notes" : "AI Notes",
+                      written ? "Notes, examples, worksheets and self-check" : transcript
                         ? sourceLandmarks ? "Search the class transcript" : "Every word, timed"
                         : "Notes and key moments",
                     ],
@@ -413,9 +417,13 @@ function ClassroomSession({
                   <div className="academy-block-head">
                     <span className="academy-block-num">01</span>
                     <div>
-                      <h2>AI Notes</h2>
+                      <h2>{written ? "Class notes and exercises" : "AI Notes"}</h2>
                       <p>
-                        {transcript
+                        {written
+                          ? sourceLandmarks
+                            ? "Written notes for this class date. Any times mentioned are transcript landmarks, not positions in a recording."
+                            : "Written notes, worked examples, worksheets and self-check for this class date."
+                          : transcript
                           ? sourceLandmarks
                             ? "Search the class transcript. Its source timestamps have not been aligned to the recording."
                             : "Every word and its time. Tap a moment to jump the recording there."
@@ -436,7 +444,7 @@ function ClassroomSession({
                         {lesson.paragraphs.map((p) => (
                           <article key={p.heading}>
                             <h2>{p.heading}</h2>
-                            <p>{p.text}</p>
+                            <p style={written ? { whiteSpace: "pre-line" } : undefined}>{p.text}</p>
                           </article>
                         ))}
                       </div>

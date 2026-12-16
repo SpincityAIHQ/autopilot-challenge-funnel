@@ -235,10 +235,25 @@ export const SUPPLEMENTAL_REPLAYS: LessonMeta[] = [
   return { id, title, stage: `Accelerator · ${label}, 2026`, summary: skill, skill,
     tier: "accelerator", kind: "session", envKey: envKeyFor(id) };
 });
-const supplementalIds = new Set(SUPPLEMENTAL_REPLAYS.map((l) => l.id));
+/** Supplemental dates that may show private written notes while no recording is playable. */
+export const STUDY_ROW_IDS = ["accelerator-2026-09-23", "accelerator-2026-10-29", "accelerator-2026-11-30"] as const;
+// Written-only Accelerator dates. Listed only once their private notes are configured.
+// The summary here is a neutral placeholder; notes and their source stay server-side.
+export const WRITTEN_STUDY_LESSONS: LessonMeta[] = [
+  ["2026-09-24", "September 24", "Test demand before building a campaign"],
+  ["2026-10-19", "October 19", "Choose the right path for each audience"],
+  ["2026-11-19", "November 19", "Give an AI employee a job you can inspect"],
+].map(([date, label, title]) => {
+  const id = `accelerator-${date}`;
+  return { id, title, stage: `Accelerator · ${label}, 2026`,
+    summary: "Class notes and exercises for this Accelerator date.", skill: "Apply the class notes",
+    tier: "accelerator", kind: "session", envKey: envKeyFor(id) };
+});
+const supplementalIds = new Set([...SUPPLEMENTAL_REPLAYS, ...WRITTEN_STUDY_LESSONS].map((l) => l.id));
 export function isSupplementalReplay(id: string) {
   return supplementalIds.has(id);
 }
+/** `connected` may also carry study slot IDs; both kinds are listed only when configured. */
 export function listedLessons(connected: readonly string[]) {
   return LESSONS.filter((l) => !isSupplementalReplay(l.id) || connected.includes(l.id));
 }
@@ -247,6 +262,7 @@ export const LESSONS: LessonMeta[] = [
   ...ACCELERATOR_DAYS,
   ...DATED_REPLAYS,
   ...SUPPLEMENTAL_REPLAYS,
+  ...WRITTEN_STUDY_LESSONS,
 ];
 export function lessonHref(id: string) {
   return id === "free-webinar" ? "/class" : `/lesson/${id}`;
@@ -609,6 +625,8 @@ export type LessonContent = {
   sourceNote?: string | null;
   /** Source transcript clocks must not be advertised as aligned player timestamps. */
   transcriptTiming?: "media" | "source_landmarks";
+  /** Written class notes shown without a player; never a claim that a recording exists. */
+  written?: boolean;
   /** Honest, lesson-specific status shown when no recording is attached. */
   mediaNotice?: string | null;
 };

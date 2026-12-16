@@ -123,6 +123,8 @@ export async function academyApi<T>(path: string, body?: unknown): Promise<T> {
 export type Catalogue = {
   lessons: import("./academy").LessonMeta[];
   connected: string[];
+  /** Written class-notes slots that are configured and have no recording. IDs only. */
+  study?: string[];
   transcripts?: string[];
   bookingConfigured: boolean;
 };

@@ -29,6 +29,11 @@ function Accelerator() {
   const supplemental = catalogue?.lessons.filter(
     (l) => isSupplementalReplay(l.id) && catalogue.connected.includes(l.id),
   ) ?? [];
+  // Written lessons: configured notes with no recording. A slot that later gets
+  // real media moves to the replay list above and is not shown twice.
+  const written = catalogue?.lessons.filter(
+    (l) => (catalogue.study ?? []).includes(l.id) && !catalogue.connected.includes(l.id),
+  ) ?? [];
   const launchMeta = catalogue?.lessons.find((lesson) => lesson.id === LAUNCH_DAY.lessonId);
   const launchSource = launchMeta && launchMeta.title !== LESSONS.find((lesson) => lesson.id === LAUNCH_DAY.lessonId)?.title
     ? launchMeta : null;
@@ -89,6 +94,21 @@ function Accelerator() {
                   <h3>{l.title}</h3>
                   <p>{l.summary}</p>
                   <a className="academy-button" href={`/lesson/${l.id}`}>Open the replay</a>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        {written.length > 0 && (
+          <section aria-labelledby="class-notes">
+            <h2 id="class-notes">Class notes and exercises</h2>
+            <div className="academy-week-one">
+              {written.map((l) => (
+                <article className="academy-card academy-week-day" key={l.id}>
+                  <p className="academy-muted">{l.stage}</p>
+                  <h3>{l.title}</h3>
+                  <p>{l.summary}</p>
+                  <a className="academy-button" href={`/lesson/${l.id}`}>Open lesson</a>
                 </article>
               ))}
             </div>

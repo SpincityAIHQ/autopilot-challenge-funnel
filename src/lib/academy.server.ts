@@ -27,8 +27,8 @@ import { buildAcceleratorPath } from "./accelerator-path";
 import { isStaffEmail } from "./academy-staff.server";
 import { configuredVimeo, connectedSlots, vimeoDuration } from "./academy-media.server";
 import { loadTranscriptWithSource, availableTranscriptIds, type TranscriptStore } from "./academy-transcript.server";
+import { loadLessonSource, resolveStudyMeta, studySlotIds } from "./academy-study.server";
 import {
-  loadRecordingLessonSource,
   resolveRecordingCatalogue,
   RECORDING_CONTENT_COLUMNS,
   RECORDING_METADATA_COLUMNS,
@@ -133,7 +133,9 @@ export async function optionalGrantsFor(user: User): Promise<string[]> {
 }
 async function authorizeLesson(user: User, id: string) {
   const meta = LESSONS.find((x) => x.id === id);
-  if (!meta || (isSupplementalReplay(id) && !connectedSlots([meta]).includes(id)))
+  // Metadata-only check: an unlisted slot is not found, whatever the caller holds.
+  if (!meta || (isSupplementalReplay(id) && !connectedSlots([meta]).includes(id) &&
+    !(await studySlotIds([meta], transcriptStore(academyDb()))).includes(id)))
     throw new AcademyError("This lesson was not found.", 404);
   // Free training must never depend on the paid entitlement lookup: a purchase
   // check that is slow or unavailable cannot be allowed to close the free room.
@@ -301,14 +303,21 @@ export function tutorCourseLibrary(
     };
   });
 }
+/** Media-connected slots stay truthful; written study slots are reported separately. */
+async function listedSlots(store: TranscriptStore) {
+  const connected = connectedSlots(LESSONS);
+  const study = await studySlotIds(LESSONS, store);
+  return { connected, study, listed: listedLessons([...connected, ...study]).map(resolveStudyMeta) };
+}
 export async function handleAcademyGet(request: Request, path: string) {
   const url = new URL(request.url);
   if (path === "catalogue") {
-    const connected = connectedSlots(LESSONS);
     const store = transcriptStore(academyDb());
+    const { connected, study, listed } = await listedSlots(store);
     return {
-      lessons: await resolveRecordingCatalogue(listedLessons(connected), store),
+      lessons: await resolveRecordingCatalogue(listed, store),
       connected,
+      study,
       transcripts: await availableTranscriptIds(LESSONS.filter((l) => connected.includes(l.id)), store),
       bookingConfigured: bookingFor([]).configured,
     };
@@ -361,7 +370,7 @@ export async function handleAcademyGet(request: Request, path: string) {
         .maybeSingle(),
     ).data;
     const store = transcriptStore(db);
-    const source = await loadRecordingLessonSource(authorized.meta, store);
+    const source = await loadLessonSource(authorized.meta, store);
     const lesson = lessonContent(id, source)!;
     await resolveMedia(lesson, db);
     const transcript = lesson.media ? await loadTranscriptWithSource(id, authorized.meta.envKey, store) : null;
@@ -401,6 +410,7 @@ export async function handleAcademyGet(request: Request, path: string) {
       guide: guideFor(ticket),
       nextOffer: nextOffer(ticket),
       connected: connectedSlots(LESSONS),
+      study: ticket.accelerator ? (await listedSlots(transcriptStore(db))).study : [],
       booking: bookingFor(grants),
       stats: learningStats(visible),
       guidance: learningGuidance(visible),
@@ -413,7 +423,7 @@ export async function handleAcademyGet(request: Request, path: string) {
     const grants = await grantsFor(user);
     const p =
       check(await db.from("academy_progress").select("*").eq("user_id", user.id)).data ?? [];
-    const lessons = listedLessons(connectedSlots(LESSONS)).filter((l) => tierAllows(grants, l.tier));
+    const lessons = (await listedSlots(transcriptStore(db))).listed.filter((l) => tierAllows(grants, l.tier));
     const visible = p.filter((p) => lessons.some((l) => l.id === p.lesson_id))
       .map((p) => currentMediaProgress(p, lessonContent(p.lesson_id)?.media?.version));
     const { avatarSettings } = await import("./academy-avatar.server");
@@ -858,14 +868,14 @@ export async function handleAcademyPost(request: Request, path: string) {
         .then((r) => check(r).data),
     ]);
     const store = transcriptStore(db);
-    const listed = listedLessons(connectedSlots(LESSONS));
+    const { listed } = await listedSlots(store);
     const catalogue = await resolveRecordingCatalogue(listed, store);
     // `grants` came from the strict entitlement lookup above. Locked tiers
     // receive metadata only and never trigger a private teaching-note read.
     const contentEntries = await Promise.all(catalogue
       .filter((candidate) => tierAllows(grants, candidate.tier))
       .map(async (candidate) => [candidate.id, lessonContent(candidate.id,
-        await loadRecordingLessonSource(candidate, store))!] as const));
+        await loadLessonSource(candidate, store))!] as const));
     const contents = new Map<string, LessonContent>(contentEntries);
     const lesson = contents.get(d.lessonId)!;
     const quizPractice = latestQuiz?.content_version === lesson.version && Array.isArray(latestQuiz.answers)
@@ -950,6 +960,8 @@ export async function handleAcademyPost(request: Request, path: string) {
                 notes: lesson.paragraphs,
                 chapters: chapters.map((c) => ({ at: formatTime(c.start), title: c.title })),
                 recordingConnected: Boolean(lesson.media),
+                // Written class notes are teaching aids, not a transcript or a recording.
+                ...(lesson.written ? { writtenNotes: "These are written class notes with no recording attached. Do not describe a video, quote them as a transcript, or give any time in them as a playback position; times are transcript landmarks." } : {}),
                 // Dated live classes carry their own provenance so the tutor can
                 // say which session and date an answer comes from.
                 source: sourceNote,

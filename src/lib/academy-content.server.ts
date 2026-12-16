@@ -440,7 +440,7 @@ export function slotMedia(id: string): LessonMedia | null {
   }
 }
 /** A private recording source may be supplied only after lesson authorization. */
-export function lessonContent(id: string, source?: RecordingLessonSource | null): LessonContent | null {
+export function lessonContent(id: string, source?: (RecordingLessonSource & { study?: true }) | null): LessonContent | null {
   const meta = LESSONS.find((l) => l.id === id);
   if (!meta) return null;
   const media = slotMedia(id);
@@ -454,6 +454,7 @@ export function lessonContent(id: string, source?: RecordingLessonSource | null)
       workbook: SESSION_WORKBOOK,
       sourceNote: source?.sourceNote ?? null,
       transcriptTiming: source?.timing ?? "media",
+      ...(!media && source && "study" in source && source.study === true ? { written: true } : {}),
     };
   const dated = id === CLASS_2026_09_14_ID;
   const datedClass = DATED_CLASSES[id] ?? null;
