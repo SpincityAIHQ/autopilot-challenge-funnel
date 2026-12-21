@@ -42,11 +42,12 @@ const studyKey = (m: { envKey: string }) => `ACADEMY_STUDY_${m.envKey}`;
 const mediaKey = (m: { envKey: string }) => `ACADEMY_VIMEO_${m.envKey}`;
 
 describe("Accelerator written study lessons", () => {
-  it("adds three distinct Accelerator-only session slots with the requested titles", () => {
+  it("adds the distinct Accelerator-only session slots with the requested titles", () => {
     expect(WRITTEN_STUDY_LESSONS.map((l) => [l.id, l.title])).toEqual([
       ["accelerator-2026-09-24", "Test demand before building a campaign"],
       ["accelerator-2026-10-19", "Choose the right path for each audience"],
       ["accelerator-2026-11-19", "Give an AI employee a job you can inspect"],
+      ["accelerator-2026-12-21", "Q4 Set Us Up. Now Let’s Dominate Q1."],
     ]);
     for (const l of WRITTEN_STUDY_LESSONS) {
       expect(LESSONS.filter((x) => x.id === l.id).length).toBe(1);

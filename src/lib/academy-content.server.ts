@@ -1,4 +1,4 @@
-import { LESSONS, parseChapters, type LessonContent, type LessonMedia } from "./academy";
+import { LESSONS, RECORDING_PENDING_IDS, parseChapters, type LessonContent, type LessonMedia } from "./academy";
 import { parseVimeoUrl, vimeoEmbedUrl } from "./vimeo";
 import type { RecordingLessonSource } from "./academy-recording-sources.server";
 import {
@@ -454,7 +454,8 @@ export function lessonContent(id: string, source?: (RecordingLessonSource & { st
       workbook: SESSION_WORKBOOK,
       sourceNote: source?.sourceNote ?? null,
       transcriptTiming: source?.timing ?? "media",
-      ...(!media && source && "study" in source && source.study === true ? { written: true } : {}),
+      ...(!media && source && "study" in source && source.study === true
+        ? { written: true, ...(RECORDING_PENDING_IDS.includes(id) ? { recordingPending: true } : {}) } : {}),
     };
   const dated = id === CLASS_2026_09_14_ID;
   const datedClass = DATED_CLASSES[id] ?? null;

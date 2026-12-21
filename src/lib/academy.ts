@@ -243,12 +243,19 @@ export const WRITTEN_STUDY_LESSONS: LessonMeta[] = [
   ["2026-09-24", "September 24", "Test demand before building a campaign"],
   ["2026-10-19", "October 19", "Choose the right path for each audience"],
   ["2026-11-19", "November 19", "Give an AI employee a job you can inspect"],
+  ["2026-12-21", "December 21", "Q4 Set Us Up. Now Let’s Dominate Q1."],
 ].map(([date, label, title]) => {
   const id = `accelerator-${date}`;
   return { id, title, stage: `Accelerator · ${label}, 2026`,
     summary: "Class notes and exercises for this Accelerator date.", skill: "Apply the class notes",
     tier: "accelerator", kind: "session", envKey: envKeyFor(id) };
 });
+/**
+ * Written lessons whose class recording has not been supplied yet. The label is
+ * shown only while the slot has no player; attaching ACADEMY_VIMEO_<KEY> later
+ * turns the same lesson into a replay with no other change.
+ */
+export const RECORDING_PENDING_IDS: readonly string[] = ["accelerator-2026-12-21"];
 const supplementalIds = new Set([...SUPPLEMENTAL_REPLAYS, ...WRITTEN_STUDY_LESSONS].map((l) => l.id));
 export function isSupplementalReplay(id: string) {
   return supplementalIds.has(id);
@@ -629,6 +636,10 @@ export type LessonContent = {
   written?: boolean;
   /** Honest, lesson-specific status shown when no recording is attached. */
   mediaNotice?: string | null;
+  /** A written lesson whose class recording has not been supplied yet. */
+  recordingPending?: boolean;
+  /** Private downloads that are really stored; fetched through the authorized lesson only. */
+  resources?: { key: string; label: string }[];
 };
 export type TranscriptCue = {
   start: number;
