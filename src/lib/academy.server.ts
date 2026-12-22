@@ -388,6 +388,12 @@ export async function handleAcademyGet(request: Request, path: string) {
       progress.position = 0;
     }
     const grants = authorized.grants;
+    if (authorized.meta.tier === "accelerator") {
+      // Private downloads are offered only when the file is really stored.
+      const { lessonResources, storageResourceStore } = await import("./academy-lesson-resources.server");
+      const resources = await lessonResources(authorized.meta, grants, storageResourceStore(db.storage));
+      if (resources.length) lesson.resources = resources;
+    }
     return {
       lesson,
       progress,
@@ -396,6 +402,19 @@ export async function handleAcademyGet(request: Request, path: string) {
       tutorReady: tutorReady(),
       tutorProvider: tutorProviderLabel(),
     };
+  }
+  if (path === "lesson-resource") {
+    // Same gate as the lesson itself, then the Accelerator grant again inside the helper.
+    const authorized = await authorizeLessonWithGrants(user, url.searchParams.get("lessonId") ?? "");
+    const { lessonResourceFile, resourceAllowed, storageResourceStore } =
+      await import("./academy-lesson-resources.server");
+    if (!resourceAllowed(authorized.meta, authorized.grants))
+      throw new AcademyError("This download requires Accelerator access.", 403);
+    const file = await lessonResourceFile(
+      authorized.meta, authorized.grants, url.searchParams.get("key") ?? "", storageResourceStore(db.storage),
+    );
+    if (!file) throw new AcademyError("This download is not available yet.", 404);
+    return file;
   }
   if (path === "dashboard") {
     await recordLearningActivity(db, user, "GET", "dashboard");

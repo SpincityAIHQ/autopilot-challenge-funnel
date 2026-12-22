@@ -53,6 +53,7 @@ function ClassroomSession({
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [downloading, setDownloading] = useState("");
   const [answers, setAnswers] = useState<number[]>([]);
   const [feedback, setFeedback] = useState<{
     score: number;
@@ -168,6 +169,32 @@ function ClassroomSession({
       setBusy(false);
     }
   }
+  async function downloadResource(key: string) {
+    setDownloading(key);
+    setStatus("Downloading…");
+    try {
+      const r = await academyApi<{ fileName: string; contentType: string; byteSize: number; base64: string }>(
+        `lesson-resource?lessonId=${encodeURIComponent(lessonId)}&key=${encodeURIComponent(key)}`,
+      );
+      const bin = atob(r.base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (bytes.length !== r.byteSize) throw new Error("The download was incomplete. Please try again.");
+      const href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: r.contentType }));
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = r.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      setStatus(`Downloaded ${r.fileName}.`);
+    } catch (e) {
+      setStatus((e as Error).message);
+    } finally {
+      setDownloading("");
+    }
+  }
   const isSession = meta?.kind === "session";
   const guide = guideFor(ticket);
   const watch = watchSummary(progress);
@@ -274,6 +301,27 @@ function ClassroomSession({
             </p>
           ) : (
             <>
+              {written && lesson.recordingPending ? (
+                <p className="academy-status" data-testid="recording-pending">
+                  <strong>Recording pending.</strong> The class recording has not been added yet. The class
+                  notes below are ready now.
+                </p>
+              ) : null}
+              {lesson.resources?.length ? (
+                <div className="academy-actions" style={{ marginBottom: 16 }}>
+                  {lesson.resources.map((r) => (
+                    <button
+                      key={r.key}
+                      type="button"
+                      className="academy-button"
+                      disabled={downloading !== ""}
+                      onClick={() => void downloadResource(r.key)}
+                    >
+                      {downloading === r.key ? "Downloading…" : r.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               {written ? null : (
               <div id="academy-player" className="academy-player-frame">
                 {media && session.email ? (

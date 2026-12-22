@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AcademyFrame } from "@/components/AcademyFrame";
-import { LESSONS, SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER, isSupplementalReplay } from "@/lib/academy";
+import { LESSONS, RECORDING_PENDING_IDS, SUPPORT_TEXT_HREF, SUPPORT_TEXT_NUMBER, isSupplementalReplay } from "@/lib/academy";
 import { useCatalogue } from "@/lib/academy-client";
 import { WEEK_ONE } from "@/lib/accelerator-week-one";
 import { AcceleratorNextStep } from "@/components/AcceleratorNextStep";
@@ -105,7 +105,9 @@ function Accelerator() {
             <div className="academy-week-one">
               {written.map((l) => (
                 <article className="academy-card academy-week-day" key={l.id}>
-                  <p className="academy-muted">{l.stage}</p>
+                  <p className="academy-muted">
+                    {l.stage}{RECORDING_PENDING_IDS.includes(l.id) ? " · Recording pending" : ""}
+                  </p>
                   <h3>{l.title}</h3>
                   <p>{l.summary}</p>
                   <a className="academy-button" href={`/lesson/${l.id}`}>Open lesson</a>

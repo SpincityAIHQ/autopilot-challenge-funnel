@@ -1,4 +1,4 @@
-import type { LessonMeta } from "./academy";
+import { tierAllows, type LessonMeta } from "./academy";
 
 /**
  * Private lesson downloads. Files live only in a private storage bucket and are
@@ -30,9 +30,14 @@ export function resourcePath(lessonId: string, key: string) {
 function declared(meta: LessonMeta) {
   return meta.tier === "accelerator" ? RESOURCES[meta.id] ?? [] : [];
 }
+/** Default deny: only an Accelerator lesson read with an Accelerator grant passes. */
+export function resourceAllowed(meta: LessonMeta, grants: string[]) {
+  return meta.tier === "accelerator" && tierAllows(grants, "accelerator");
+}
 
 /** Buttons to show: only files that are really stored. Caller must have authorized the lesson. */
-export async function lessonResources(meta: LessonMeta, store: ResourceStore) {
+export async function lessonResources(meta: LessonMeta, grants: string[], store: ResourceStore) {
+  if (!resourceAllowed(meta, grants)) return [];
   const found = await Promise.all(declared(meta).map(async (r) => {
     try {
       const size = await store.size(resourcePath(meta.id, r.key));
@@ -45,7 +50,8 @@ export async function lessonResources(meta: LessonMeta, store: ResourceStore) {
 }
 
 /** File bytes for an authorized learner, or null when it is not stored or not a PDF. */
-export async function lessonResourceFile(meta: LessonMeta, key: string, store: ResourceStore) {
+export async function lessonResourceFile(meta: LessonMeta, grants: string[], key: string, store: ResourceStore) {
+  if (!resourceAllowed(meta, grants)) return null;
   const resource = declared(meta).find((r) => r.key === key);
   if (!resource) return null;
   let bytes: Uint8Array | null;
