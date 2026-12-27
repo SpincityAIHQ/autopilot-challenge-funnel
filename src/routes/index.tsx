@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AcademyFrame, GuideAvatar } from "@/components/AcademyFrame";
 import { GUIDES } from "@/lib/academy";
 import { FunnelVideoSlot } from "@/components/FunnelVideoSlot";
+import { FullSummitOffer, InnerCityOffer, SummitSalesVideo } from "@/components/SummitOffers";
 import { academyJoinHref } from "@/lib/academy-navigation";
 import { SUMMIT_TITLE, SUMMIT_DESCRIPTION, CANONICAL_HOME_URL } from "@/lib/site-meta";
 export const Route = createFileRoute("/")({
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <AcademyFrame>
+      <SummitSalesVideo />
       <section className="academy-hero academy-hero-stacked">
         <div>
           <p className="academy-eyebrow">The AI AutoPilot education experience · by SpinCity</p>
@@ -70,6 +72,8 @@ function Home() {
         </div>
       </section>
 
+      <FullSummitOffer />
+
       <section className="academy-section">
         <div className="academy-card academy-card-featured academy-holo">
           <div className="academy-spin-hero">
@@ -117,6 +121,8 @@ function Home() {
           </a>
         </div>
       </section>
+
+      <InnerCityOffer />
     </AcademyFrame>
   );
 }

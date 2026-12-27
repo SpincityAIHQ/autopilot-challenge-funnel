@@ -79,6 +79,7 @@ import { Route as ApiPublicResourcesLogoutRouteImport } from './routes/api/publi
 import { Route as ApiPublicResourcesReadRouteImport } from './routes/api/public/resources/read'
 import { Route as ApiPublicWebhooksCommasRouteImport } from './routes/api/public/webhooks/commas'
 import { Route as ApiPublicWebhooksGhlPaymentRouteImport } from './routes/api/public/webhooks/ghl-payment'
+import { Route as ApiPublicWebhooksPaddleRouteImport } from './routes/api/public/webhooks/paddle'
 import { Route as ApiPublicWebhooksShopifyRouteImport } from './routes/api/public/webhooks/shopify'
 import { Route as ApiPublicWebhooksSkoolRouteImport } from './routes/api/public/webhooks/skool'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -452,6 +453,11 @@ const ApiPublicWebhooksGhlPaymentRoute =
     path: '/api/public/webhooks/ghl-payment',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksPaddleRoute = ApiPublicWebhooksPaddleRouteImport.update({
+  id: '/api/public/webhooks/paddle',
+  path: '/api/public/webhooks/paddle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksShopifyRoute =
   ApiPublicWebhooksShopifyRouteImport.update({
     id: '/api/public/webhooks/shopify',
@@ -551,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/api/public/resources/read': typeof ApiPublicResourcesReadRoute
   '/api/public/webhooks/commas': typeof ApiPublicWebhooksCommasRoute
   '/api/public/webhooks/ghl-payment': typeof ApiPublicWebhooksGhlPaymentRoute
+  '/api/public/webhooks/paddle': typeof ApiPublicWebhooksPaddleRoute
   '/api/public/webhooks/shopify': typeof ApiPublicWebhooksShopifyRoute
   '/api/public/webhooks/skool': typeof ApiPublicWebhooksSkoolRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -628,6 +635,7 @@ export interface FileRoutesByTo {
   '/api/public/resources/read': typeof ApiPublicResourcesReadRoute
   '/api/public/webhooks/commas': typeof ApiPublicWebhooksCommasRoute
   '/api/public/webhooks/ghl-payment': typeof ApiPublicWebhooksGhlPaymentRoute
+  '/api/public/webhooks/paddle': typeof ApiPublicWebhooksPaddleRoute
   '/api/public/webhooks/shopify': typeof ApiPublicWebhooksShopifyRoute
   '/api/public/webhooks/skool': typeof ApiPublicWebhooksSkoolRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -706,6 +714,7 @@ export interface FileRoutesById {
   '/api/public/resources/read': typeof ApiPublicResourcesReadRoute
   '/api/public/webhooks/commas': typeof ApiPublicWebhooksCommasRoute
   '/api/public/webhooks/ghl-payment': typeof ApiPublicWebhooksGhlPaymentRoute
+  '/api/public/webhooks/paddle': typeof ApiPublicWebhooksPaddleRoute
   '/api/public/webhooks/shopify': typeof ApiPublicWebhooksShopifyRoute
   '/api/public/webhooks/skool': typeof ApiPublicWebhooksSkoolRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -785,6 +794,7 @@ export interface FileRouteTypes {
     | '/api/public/resources/read'
     | '/api/public/webhooks/commas'
     | '/api/public/webhooks/ghl-payment'
+    | '/api/public/webhooks/paddle'
     | '/api/public/webhooks/shopify'
     | '/api/public/webhooks/skool'
     | '/lovable/email/auth/preview'
@@ -862,6 +872,7 @@ export interface FileRouteTypes {
     | '/api/public/resources/read'
     | '/api/public/webhooks/commas'
     | '/api/public/webhooks/ghl-payment'
+    | '/api/public/webhooks/paddle'
     | '/api/public/webhooks/shopify'
     | '/api/public/webhooks/skool'
     | '/lovable/email/auth/preview'
@@ -939,6 +950,7 @@ export interface FileRouteTypes {
     | '/api/public/resources/read'
     | '/api/public/webhooks/commas'
     | '/api/public/webhooks/ghl-payment'
+    | '/api/public/webhooks/paddle'
     | '/api/public/webhooks/shopify'
     | '/api/public/webhooks/skool'
     | '/lovable/email/auth/preview'
@@ -1016,6 +1028,7 @@ export interface RootRouteChildren {
   ApiPublicResourcesReadRoute: typeof ApiPublicResourcesReadRoute
   ApiPublicWebhooksCommasRoute: typeof ApiPublicWebhooksCommasRoute
   ApiPublicWebhooksGhlPaymentRoute: typeof ApiPublicWebhooksGhlPaymentRoute
+  ApiPublicWebhooksPaddleRoute: typeof ApiPublicWebhooksPaddleRoute
   ApiPublicWebhooksShopifyRoute: typeof ApiPublicWebhooksShopifyRoute
   ApiPublicWebhooksSkoolRoute: typeof ApiPublicWebhooksSkoolRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1515,6 +1528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksGhlPaymentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/paddle': {
+      id: '/api/public/webhooks/paddle'
+      path: '/api/public/webhooks/paddle'
+      fullPath: '/api/public/webhooks/paddle'
+      preLoaderRoute: typeof ApiPublicWebhooksPaddleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/shopify': {
       id: '/api/public/webhooks/shopify'
       path: '/api/public/webhooks/shopify'
@@ -1637,6 +1657,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResourcesReadRoute: ApiPublicResourcesReadRoute,
   ApiPublicWebhooksCommasRoute: ApiPublicWebhooksCommasRoute,
   ApiPublicWebhooksGhlPaymentRoute: ApiPublicWebhooksGhlPaymentRoute,
+  ApiPublicWebhooksPaddleRoute: ApiPublicWebhooksPaddleRoute,
   ApiPublicWebhooksShopifyRoute: ApiPublicWebhooksShopifyRoute,
   ApiPublicWebhooksSkoolRoute: ApiPublicWebhooksSkoolRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

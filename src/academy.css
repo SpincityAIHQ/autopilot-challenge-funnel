@@ -2667,3 +2667,135 @@ button.academy-vault-item:hover {
 .academy-auth-actions > * {
   margin: 0;
 }
+
+/* Landing selling blocks: Summit 2.0 key art, Spin City green + gold. */
+.summit-vsl {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 32px 0;
+}
+.summit-vsl-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  border-radius: var(--ap-radius);
+  border: 1px solid var(--ap-line-strong);
+  background:
+    radial-gradient(110% 120% at 0% 0%, rgba(94, 240, 176, 0.16), transparent 55%),
+    radial-gradient(110% 120% at 100% 100%, rgba(233, 200, 116, 0.14), transparent 55%),
+    var(--ap-panel-solid);
+  box-shadow: var(--ap-glow-green);
+}
+.summit-vsl-frame p {
+  margin: 0;
+  font-family: var(--ap-display);
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ap-text);
+}
+.summit-offer.academy-section {
+  max-width: 900px;
+}
+.summit-offer-card {
+  position: relative;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--ap-radius);
+  border: 1px solid rgba(94, 240, 176, 0.32);
+  background:
+    linear-gradient(135deg, rgba(94, 240, 176, 0.1), transparent 45%),
+    linear-gradient(315deg, rgba(233, 200, 116, 0.1), transparent 45%),
+    var(--ap-panel-solid);
+  box-shadow: var(--ap-glow-green);
+}
+.summit-offer-card-gold {
+  border-color: var(--ap-line-strong);
+  box-shadow: var(--ap-glow-gold);
+}
+.summit-offer-card h2 {
+  margin: 10px 0 14px;
+  font-family: var(--ap-display);
+  background: linear-gradient(90deg, var(--ap-green), var(--ap-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.summit-offer-eyebrow {
+  color: var(--ap-gold);
+}
+.summit-offer-lead {
+  color: var(--ap-text);
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+.summit-offer-list {
+  list-style: none;
+  margin: 20px 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.summit-offer-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--ap-line);
+  border-left: 3px solid var(--ap-green);
+  background: rgba(6, 37, 26, 0.35);
+}
+.summit-offer-list strong {
+  font-family: var(--ap-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ap-green);
+}
+.summit-offer-deal {
+  font-family: var(--ap-heading);
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--ap-gold);
+}
+.summit-offer-price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 18px 0;
+}
+.summit-offer-amount {
+  font-family: var(--ap-display);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  color: var(--ap-gold);
+}
+.summit-offer-terms {
+  font-family: var(--ap-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ap-muted);
+}
+.summit-offer-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.summit-offer-button {
+  width: 100%;
+  max-width: 420px;
+}
+.summit-offer-fine {
+  font-size: 0.85rem;
+  margin-top: 10px;
+}
+@media (max-width: 640px) {
+  .summit-vsl {
+    padding: 20px 16px 0;
+  }
+}

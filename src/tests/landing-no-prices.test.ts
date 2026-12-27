@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync("src/routes/index.tsx", "utf8");
 const form = readFileSync("src/components/reserve/LandingReservationForm.tsx", "utf8");
-const landingSource = `${source}\n${form}`;
+const offers = readFileSync("src/components/SummitOffers.tsx", "utf8");
+const landingSource = `${source}\n${form}\n${offers}`;
+/** The only prices the landing page may show: the Paddle Full Summit and Inner City offers. */
+const ALLOWED_LANDING_PRICES = ["$197", "$11,000"];
 
 describe("landing page — no prices, no later-offer links", () => {
   const priceStrings = [
@@ -78,8 +81,10 @@ describe("landing page — no prices, no later-offer links", () => {
     expect(source.match(/tier=/)).toBeNull();
   });
 
-  it("contains no dollar-price string in source or metadata", () => {
-    expect(landingSource.match(/\$\d[\d,]*/g)).toBeNull();
+  it("contains no dollar-price string in source or metadata except the two Paddle offers", () => {
+    const found = landingSource.match(/\$\d[\d,]*/g) ?? [];
+    expect(found.filter((price) => !ALLOWED_LANDING_PRICES.includes(price))).toEqual([]);
+    expect(source.match(/\$\d[\d,]*/g)).toBeNull();
   });
 
   it("does not link to later customer or resource pages", () => {

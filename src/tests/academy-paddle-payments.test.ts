@@ -1,0 +1,192 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
+import {
+  createPaddlePaymentReader,
+  evaluatePaddleTransaction,
+  paddleNotificationReference,
+  paddlePaymentConfiguration,
+  verifyPaddleSignature,
+} from "../lib/academy-paddle-payments.server";
+import { PADDLE_OFFERS, paddleOffer } from "../lib/paddle-offers";
+
+// Synthetic fixtures only: these identifiers do not configure live customers or transactions.
+const FULL = "pri_01mawm8xca49b0tghxbwvmkf9j";
+const INNER = "pri_01mawmsa27a4nbaq2pxkg03bry";
+const TXN = "txn_01testfixture0000000000aa";
+const secret = "synthetic-paddle-secret-0123456789";
+const env = {
+  ACADEMY_PADDLE_PAYMENTS_ENABLED: "true",
+  PADDLE_API_KEY: "pdl_live_apikey_synthetic_fixture_000",
+  PADDLE_WEBHOOK_SECRET: secret,
+};
+const production = { environment: "production" };
+
+function transaction(priceId = FULL, amount = "19700") {
+  return {
+    id: TXN,
+    status: "completed",
+    customer_id: "ctm_01testfixture0000000000aa",
+    customer: { id: "ctm_01testfixture0000000000aa", email: "Learner@Example.com" },
+    currency_code: "USD",
+    subscription_id: null,
+    updated_at: "2026-12-28T10:00:00Z",
+    items: [{ quantity: 1, price: { id: priceId, unit_price: { amount, currency_code: "USD" } } }],
+    details: { totals: { grand_total: amount }, adjusted_totals: { grand_total: amount } },
+  };
+}
+function sign(raw: string, ts: number, key = secret) {
+  return `ts=${ts};h1=${createHmac("sha256", key).update(`${ts}:${raw}`).digest("hex")}`;
+}
+
+describe("Paddle offers", () => {
+  it("sells exactly the two approved prices with their amounts", () => {
+    assert.equal(paddleOffer("full_summit").priceId, FULL);
+    assert.equal(paddleOffer("full_summit").amountCents, 19700);
+    assert.equal(paddleOffer("inner_city").priceId, INNER);
+    assert.equal(paddleOffer("inner_city").amountCents, 1100000);
+    assert.equal(PADDLE_OFFERS.length, 2);
+  });
+  it("maps purchases onto existing tiers only", () => {
+    for (const offer of PADDLE_OFFERS)
+      for (const tier of offer.tiers) assert.ok(["ga", "vip", "vault", "accelerator"].includes(tier));
+  });
+});
+
+describe("Paddle signature", () => {
+  const raw = JSON.stringify({ event_id: "evt_01testfixture0000000000aa" });
+  const now = 1798500000;
+  it("accepts a current signature from the endpoint secret", () => {
+    assert.equal(verifyPaddleSignature(raw, sign(raw, now), secret, now), true);
+  });
+  it("rejects a wrong secret, a changed body, a stale timestamp and malformed headers", () => {
+    assert.equal(verifyPaddleSignature(raw, sign(raw, now, "another-secret-0123456789xx"), secret, now), false);
+    assert.equal(verifyPaddleSignature(`${raw} `, sign(raw, now), secret, now), false);
+    assert.equal(verifyPaddleSignature(raw, sign(raw, now - 301), secret, now), false);
+    assert.equal(verifyPaddleSignature(raw, null, secret, now), false);
+    assert.equal(verifyPaddleSignature(raw, "ts=abc;h1=zz", secret, now), false);
+  });
+});
+
+describe("verified Paddle payment eligibility", () => {
+  it("grants the complete Summit for one fully paid live Full Summit", () => {
+    const result = evaluatePaddleTransaction(transaction(), production);
+    assert.equal(result.status, "PAID");
+    assert.equal(result.needsReview, false);
+    assert.equal(result.id, `paddle:${TXN}`);
+    assert.equal(result.email, "learner@example.com");
+    assert.deepEqual(result.lines.map((l) => [l.tier, l.active]), [["vault", true]]);
+  });
+  it("grants the classroom and the Summit library for Inner City", () => {
+    const result = evaluatePaddleTransaction(transaction(INNER, "1100000"), production);
+    assert.equal(result.status, "PAID");
+    assert.deepEqual(result.lines.map((l) => [l.tier, l.active]), [["accelerator", true], ["vault", true]]);
+    assert.equal(new Set(result.lines.map((l) => l.id)).size, 2);
+  });
+  it("accepts the paid status before Paddle marks the transaction completed", () => {
+    const tx = transaction(); tx.status = "paid";
+    assert.equal(evaluatePaddleTransaction(tx, production).lines[0].active, true);
+  });
+  for (const [label, change] of Object.entries({
+    "sandbox environment": (_t: any): any => "sandbox",
+    "unpaid transaction": (t: any): any => (t.status = "billed"),
+    "cancelled transaction": (t: any): any => (t.status = "canceled"),
+    "unknown price": (t: any): any => (t.items[0].price.id = "pri_01someotherprice000000000"),
+    "two units": (t: any): any => (t.items[0].quantity = 2),
+    "changed unit price": (t: any): any => (t.items[0].price.unit_price.amount = "100"),
+    "other currency": (t: any): any => (t.currency_code = "EUR"),
+    "subscription": (t: any): any => (t.subscription_id = "sub_01testfixture0000000000aa"),
+    "missing email": (t: any): any => (t.customer = {}),
+    "contradictory customer": (t: any): any => (t.customer.id = "ctm_01different000000000000aa"),
+    "full refund": (t: any): any => (t.details.adjusted_totals.grand_total = "0"),
+    "partial refund": (t: any): any => (t.details.adjusted_totals.grand_total = "9700"),
+    "missing totals": (t: any): any => (t.details = {}),
+  })) {
+    it(`does not grant for ${label}`, () => {
+      const tx = transaction();
+      const environment = change(tx) === "sandbox" ? "sandbox" : "production";
+      const result = evaluatePaddleTransaction(tx, { environment });
+      assert.equal(result.lines.some((l) => l.active), false);
+      assert.equal(result.needsReview, true);
+    });
+  }
+  it("records refunds as refunds", () => {
+    const tx = transaction(); tx.details.adjusted_totals.grand_total = "0";
+    assert.equal(evaluatePaddleTransaction(tx, production).status, "REFUNDED");
+  });
+  it("rejects malformed transaction identities", () => {
+    const tx = transaction(); tx.id = "not-a-transaction";
+    assert.throws(() => evaluatePaddleTransaction(tx, production));
+  });
+});
+
+describe("Paddle notifications", () => {
+  it("records transaction and adjustment notifications against the transaction", () => {
+    assert.deepEqual(
+      paddleNotificationReference({ event_id: "evt_01testfixture0000000000aa", event_type: "transaction.completed", data: { id: TXN } }),
+      { eventId: "paddle:evt_01testfixture0000000000aa", topic: "paddle/transaction.completed", orderId: `paddle:${TXN}` },
+    );
+    assert.equal(
+      paddleNotificationReference({ event_id: "evt_01testfixture0000000000ab", event_type: "adjustment.updated", data: { id: "adj_01x", transaction_id: TXN } })?.orderId,
+      `paddle:${TXN}`,
+    );
+  });
+  it("ignores other topics and rejects bad references", () => {
+    assert.equal(paddleNotificationReference({ event_id: "evt_01testfixture0000000000aa", event_type: "customer.created", data: {} }), null);
+    assert.throws(() => paddleNotificationReference({ event_id: "bad", event_type: "transaction.paid", data: { id: TXN } }));
+    assert.throws(() => paddleNotificationReference({ event_id: "evt_01testfixture0000000000aa", event_type: "transaction.paid", data: { id: "x" } }));
+  });
+});
+
+describe("Paddle configuration and readback", () => {
+  it("stays off until explicitly enabled and fully configured", () => {
+    assert.throws(() => paddlePaymentConfiguration({}), /NOT_ENABLED/);
+    assert.throws(() => paddlePaymentConfiguration({ ...env, PADDLE_WEBHOOK_SECRET: "" }), /NOT_CONFIGURED/);
+    assert.throws(() => paddlePaymentConfiguration({ ...env, PADDLE_ENVIRONMENT: "staging" }), /NOT_CONFIGURED/);
+    assert.equal(paddlePaymentConfiguration(env).apiBase, "https://api.paddle.com");
+  });
+  it("reads the transaction with the customer from Paddle's API and evaluates it", async () => {
+    let requested = "";
+    const fake = (async (url: string, init: RequestInit) => {
+      requested = url;
+      assert.equal((init.headers as Record<string, string>).Authorization, `Bearer ${env.PADDLE_API_KEY}`);
+      return new Response(JSON.stringify({ data: transaction() }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const result = await createPaddlePaymentReader(env, fake).order(TXN);
+    assert.equal(requested, `https://api.paddle.com/transactions/${TXN}?include=customer`);
+    assert.equal(result.status, "PAID");
+  });
+  it("fails closed when Paddle returns another transaction or an error", async () => {
+    const other = (async () => new Response(JSON.stringify({ data: { ...transaction(), id: "txn_01otherfixture000000000000" } }))) as unknown as typeof fetch;
+    await assert.rejects(createPaddlePaymentReader(env, other).order(TXN), /WRONG_TRANSACTION/);
+    const down = (async () => new Response("no", { status: 500 })) as unknown as typeof fetch;
+    await assert.rejects(createPaddlePaymentReader(env, down).order(TXN), /READBACK_UNAVAILABLE/);
+  });
+});
+
+describe("landing offer copy rules", () => {
+  const copy = readFileSync("src/components/SummitOffers.tsx", "utf8");
+  const page = readFileSync("src/routes/index.tsx", "utf8");
+  it("places the video slot, the Full Summit block and the Inner City end offer on the landing page", () => {
+    const video = page.indexOf("<SummitSalesVideo"), bundle = page.indexOf("<FullSummitOffer"), end = page.indexOf("<InnerCityOffer");
+    assert.ok(video > -1 && bundle > video && end > bundle);
+  });
+  it("names the end offer Inner City only, dates Summit #2 as January 2027 only, and mentions no VIP day", () => {
+    assert.ok(copy.includes("Inner City"));
+    assert.equal(/Q1/i.test(copy) || /Q1 Accelerator/i.test(page), false);
+    // "before January 1st" is the deal deadline; the Summit #2 date itself is never narrowed to a day.
+    assert.equal(/January\s+(?!2027\b|1st\b)\d/.test(copy) || /Jan\.?\s+\d/.test(copy), false);
+    assert.ok(copy.includes("January 2027"));
+    assert.equal(/\bVIP\b/.test(copy), false);
+  });
+  it("makes the two-Summit bundle clear and makes no income claims", () => {
+    for (const phrase of ["Summit #1", "Summit #2", "seven days of action, especially updated action January 2027", "before January 1st"])
+      assert.ok(copy.includes(phrase), phrase);
+    assert.equal(/\b(income|earn|revenue|profit|make \$|six figures|guarantee)/i.test(copy), false);
+  });
+  it("speaks as we/us, never solo I", () => {
+    const text = copy.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    assert.equal(/(^|[\s>"'])(I|I'm|I’m|I'll|my|me)\b/.test(text), false);
+  });
+});
