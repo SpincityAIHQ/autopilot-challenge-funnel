@@ -122,7 +122,18 @@ export async function loadStudySource(meta: LessonMeta, store: RecordingSourceSt
   return row ? { ...row, study: true, timing: "source_landmarks", cues: null } : null;
 }
 
-/** Notes for any lesson: the real recording's own source first, then study material. */
+/**
+ * Notes for any lesson: the real recording's own source first, then study material.
+ * A written slot that later gains a recording and a source row keeps its approved
+ * written notes; the row's notes are added after them, never in place of them.
+ */
 export async function loadLessonSource(meta: LessonMeta, store: RecordingSourceStore): Promise<RecordingLessonSource | StudyLessonSource | null> {
-  return (await loadRecordingLessonSource(meta, store)) ?? (await loadStudySource(meta, store));
+  const row = await loadRecordingLessonSource(meta, store);
+  if (!row) return loadStudySource(meta, store);
+  const written = writtenStudy(meta);
+  if (!written) return row;
+  const seen = new Set(written.notes.map((n) => n.heading));
+  const notes = [...written.notes, ...row.notes.filter((n) => !seen.has(n.heading))].slice(0, LIMITS.notes);
+  const joined = `${row.sourceNote} ${written.sourceNote}`;
+  return { ...row, notes, sourceNote: joined.length <= LIMITS.sourceNote ? joined : row.sourceNote };
 }
