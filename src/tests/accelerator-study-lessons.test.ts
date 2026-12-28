@@ -55,8 +55,8 @@ describe("Accelerator written study lessons", () => {
       expect(l.tier).toBe("accelerator");
       for (const tiers of [[], ["ga"], ["vip"], ["vault"], ["ga", "vip", "vault"]]) expect(tierAllows(tiers, l.tier)).toBe(false);
     }
-    expect(SUPPLEMENTAL_REPLAYS.length).toBe(6);
-    expect([...STUDY_ROW_IDS]).toEqual(SUPPLEMENTAL_REPLAYS.slice(0, 3).map((l) => l.id));
+    expect(SUPPLEMENTAL_REPLAYS.length).toBe(7);
+    expect([...STUDY_ROW_IDS]).toEqual([...SUPPLEMENTAL_REPLAYS.slice(0, 3), SUPPLEMENTAL_REPLAYS[6]!].map((l) => l.id));
   });
   it("unset: nothing is listed, no row is read and the earlier catalogue is unchanged", async () => {
     const s = store();
@@ -171,6 +171,45 @@ describe("Accelerator written study lessons", () => {
     } catch (error) { failure = error; }
     expect((failure as { status?: number } | null)?.status).toBe(401);
     expect(String((failure as Error).message)).not.toContain(BODY);
+  });
+  it("December 28: a dated row slot with a neutral public summary, private notes and a pending recording", async () => {
+    const meta = find("accelerator-2026-12-28");
+    expect(meta.title).toBe("Audience Fit: One Message, Real Evidence");
+    expect(meta.summary).toBe("Choose one buyer, adapt one lesson across channels, and use audience evidence to decide what to test next.");
+    expect(meta.tier).toBe("accelerator");
+    expect(await studySlotIds(LESSONS, store("2026-12-28"))).toEqual([]); // unlisted until its private key is set
+    setEnv(studyKey(meta), `https://vimeo.com/${FIXTURE_VIDEO}`);
+    const s = store("2026-12-28");
+    expect(await studySlotIds(LESSONS, s)).toEqual([meta.id]);
+    expect(await studySlotIds(LESSONS, store("2026-12-21"))).toEqual([]); // another date's row never fills it
+    const lesson = lessonContent(meta.id, await loadLessonSource(meta, s))!;
+    expect(lesson.written).toBe(true);
+    expect(lesson.recordingPending).toBe(true);
+    expect(lesson.media).toBeNull();
+    expect(lesson.transcriptTiming).toBe("source_landmarks");
+    expect(lesson.paragraphs.length).toBe(2);
+    expect(connectedSlots(LESSONS)).not.toContain(meta.id);
+    const listed = JSON.stringify(listedLessons([meta.id]).map(resolveStudyMeta));
+    expect(listed).not.toContain(BODY);
+    expect(listed).not.toContain(FIXTURE_VIDEO);
+    const contents = new Map([[meta.id, lesson] as const]);
+    expect(tutorCourseLibrary([meta], contents, ["accelerator"])[0]?.notes?.length).toBe(2);
+    for (const grants of [[], ["ga"], ["ga", "vip", "vault"]])
+      expect(JSON.stringify(tutorCourseLibrary([meta], contents, grants))).not.toContain(BODY);
+  });
+  it("a written slot that gains a recording and a source row keeps its written notes and adds the row's", async () => {
+    setEnv(studyKey(writtenMeta), json());
+    setEnv(mediaKey(writtenMeta), `https://vimeo.com/${FIXTURE_VIDEO}`);
+    const source = await loadLessonSource(writtenMeta, store());
+    expect(source?.notes.map((n) => n.heading)).toEqual(["Worksheet", "Worked example", "Self-check"]);
+    expect(source?.cues).toBeNull();
+    expect(source?.sourceNote).toBe(`${SOURCE} ${SOURCE}`);
+    const lesson = lessonContent(writtenMeta.id, source)!;
+    expect(lesson.written).toBeUndefined();
+    expect(lesson.media?.provider).toBe("vimeo");
+    // Without a row the written notes still stand on their own.
+    const alone = await loadLessonSource(writtenMeta, { readRecordingSource: async () => ({ data: null, error: null }) });
+    expect(alone?.notes).toEqual([{ heading: "Worksheet", text: BODY }]);
   });
   it("keeps settings and identities out of the repository and browser code", () => {
     const env = readFileSync(".env", "utf8");
