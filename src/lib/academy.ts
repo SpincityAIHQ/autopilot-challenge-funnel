@@ -230,13 +230,15 @@ export const SUPPLEMENTAL_REPLAYS: LessonMeta[] = [
   ["2026-12-07", "December 7", "Messaging and Content Handoffs", "Define a useful handoff between content roles."],
   ["2026-12-10", "December 10", "One Workflow, Real Proof", "Define what would count as proof that a workflow works."],
   ["2026-12-14", "December 14", "Holiday Offers and the Path from Ad to Article", "Match an offer tier to a buyer’s needs and connect the ad to a useful article."],
-].map(([date, label, title, skill]) => {
+  ["2026-12-28", "December 28", "Audience Fit: One Message, Real Evidence", "Decide what to test next from audience evidence.",
+    "Choose one buyer, adapt one lesson across channels, and use audience evidence to decide what to test next."],
+].map(([date, label, title, skill, summary]) => {
   const id = `accelerator-${date}`;
-  return { id, title, stage: `Accelerator · ${label}, 2026`, summary: skill, skill,
+  return { id, title, stage: `Accelerator · ${label}, 2026`, summary: summary ?? skill, skill,
     tier: "accelerator", kind: "session", envKey: envKeyFor(id) };
 });
 /** Supplemental dates that may show private written notes while no recording is playable. */
-export const STUDY_ROW_IDS = ["accelerator-2026-09-23", "accelerator-2026-10-29", "accelerator-2026-11-30"] as const;
+export const STUDY_ROW_IDS = ["accelerator-2026-09-23", "accelerator-2026-10-29", "accelerator-2026-11-30", "accelerator-2026-12-28"] as const;
 // Written-only Accelerator dates. Listed only once their private notes are configured.
 // The summary here is a neutral placeholder; notes and their source stay server-side.
 export const WRITTEN_STUDY_LESSONS: LessonMeta[] = [
@@ -255,7 +257,7 @@ export const WRITTEN_STUDY_LESSONS: LessonMeta[] = [
  * shown only while the slot has no player; attaching ACADEMY_VIMEO_<KEY> later
  * turns the same lesson into a replay with no other change.
  */
-export const RECORDING_PENDING_IDS: readonly string[] = ["accelerator-2026-12-21"];
+export const RECORDING_PENDING_IDS: readonly string[] = ["accelerator-2026-12-21", "accelerator-2026-12-28"];
 const supplementalIds = new Set([...SUPPLEMENTAL_REPLAYS, ...WRITTEN_STUDY_LESSONS].map((l) => l.id));
 export function isSupplementalReplay(id: string) {
   return supplementalIds.has(id);
