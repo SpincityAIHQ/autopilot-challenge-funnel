@@ -3,9 +3,9 @@ import { LESSONS, SUPPLEMENTAL_REPLAYS, envKeyFor, isSupplementalReplay, listedL
 import { connectedSlots } from "../lib/academy-media.server";
 import { slotMedia } from "../lib/academy-content.server";
 
-const ids = ["09-23", "10-29", "11-30", "12-07", "12-10", "12-14"].map((date) => `accelerator-2026-${date}`);
+const ids = ["09-23", "10-29", "11-30", "12-07", "12-10", "12-14", "12-28"].map((date) => `accelerator-2026-${date}`);
 describe("Supplemental Accelerator replays", () => {
-  it("registers six distinct dated paid session slots without renumbering a class", () => {
+  it("registers the distinct dated paid session slots without renumbering a class", () => {
     expect(SUPPLEMENTAL_REPLAYS.map((l) => l.id)).toEqual(ids);
     for (const lesson of SUPPLEMENTAL_REPLAYS) {
       expect(LESSONS.filter((l) => l.id === lesson.id).length).toBe(1);

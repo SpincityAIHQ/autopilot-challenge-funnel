@@ -85,7 +85,7 @@ describe("December 21 slot", () => {
     setEnv(`ACADEMY_STUDY_${meta.envKey}`, study);
     delete process.env[`ACADEMY_VIMEO_${meta.envKey}`];
     const lesson = lessonContent(ID, await loadLessonSource(meta, noRows))!;
-    expect(RECORDING_PENDING_IDS).toEqual([ID]);
+    expect(RECORDING_PENDING_IDS).toEqual([ID, "accelerator-2026-12-28"]);
     expect(lesson.written).toBe(true);
     expect(lesson.recordingPending).toBe(true);
     expect(lesson.media).toBeNull();
