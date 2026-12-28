@@ -48,6 +48,10 @@ describe("Paddle offers", () => {
     assert.equal(paddleOffer("inner_city").amountCents, 1100000);
     assert.equal(PADDLE_OFFERS.length, 2);
   });
+  it("delivers Inner City through the team, outside this site", () => {
+    assert.deepEqual(paddleOffer("inner_city").tiers, []);
+    assert.equal(paddleOffer("inner_city").fulfilledByTeam, true);
+  });
   it("maps purchases onto existing tiers only", () => {
     for (const offer of PADDLE_OFFERS)
       for (const tier of offer.tiers) assert.ok(["ga", "vip", "vault", "accelerator"].includes(tier));
@@ -78,11 +82,11 @@ describe("verified Paddle payment eligibility", () => {
     assert.equal(result.email, "learner@example.com");
     assert.deepEqual(result.lines.map((l) => [l.tier, l.active]), [["vault", true]]);
   });
-  it("grants the classroom and the Summit library for Inner City", () => {
+  it("records a paid Inner City order for the team and activates nothing on this site", () => {
     const result = evaluatePaddleTransaction(transaction(INNER, "1100000"), production);
     assert.equal(result.status, "PAID");
-    assert.deepEqual(result.lines.map((l) => [l.tier, l.active]), [["accelerator", true], ["vault", true]]);
-    assert.equal(new Set(result.lines.map((l) => l.id)).size, 2);
+    assert.equal(result.needsReview, true);
+    assert.deepEqual(result.lines, []);
   });
   it("accepts the paid status before Paddle marks the transaction completed", () => {
     const tx = transaction(); tx.status = "paid";
@@ -175,13 +179,20 @@ describe("landing offer copy rules", () => {
   it("names the end offer Inner City only, dates Summit #2 as January 2027 only, and mentions no VIP day", () => {
     assert.ok(copy.includes("Inner City"));
     assert.equal(/Q1/i.test(copy) || /Q1 Accelerator/i.test(page), false);
-    // "before January 1st" is the deal deadline; the Summit #2 date itself is never narrowed to a day.
-    assert.equal(/January\s+(?!2027\b|1st\b)\d/.test(copy) || /Jan\.?\s+\d/.test(copy), false);
+    assert.equal(/January\s+(?!2027\b)\d/.test(copy) || /Jan\.?\s+\d/.test(copy) || /\b\d{1,2}(st|nd|rd|th)\b/.test(copy), false);
+    assert.equal(/third day|day 3|day three/i.test(copy), false);
     assert.ok(copy.includes("January 2027"));
     assert.equal(/\bVIP\b/.test(copy), false);
   });
   it("makes the two-Summit bundle clear and makes no income claims", () => {
-    for (const phrase of ["Summit #1", "Summit #2", "seven days of action, especially updated action January 2027", "before January 1st"])
+    for (const phrase of [
+      "The $197 Full Summit includes Summit #1 and a ticket to Summit #2",
+      "September, all five days, watchable now",
+      "two public days in January 2027",
+      "Five days plus two days",
+      "seven days of action, especially updated action January 2027",
+      "before the new year",
+    ])
       assert.ok(copy.includes(phrase), phrase);
     assert.equal(/\b(income|earn|revenue|profit|make \$|six figures|guarantee)/i.test(copy), false);
   });

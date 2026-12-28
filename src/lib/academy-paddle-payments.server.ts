@@ -100,6 +100,8 @@ export function evaluatePaddleTransaction(value: unknown, config: { environment:
     seen.add(offer.priceId);
     const unit = price.unit_price && typeof price.unit_price === "object" ? object(price.unit_price) : {};
     review ||= item.quantity !== 1 || cents(unit.amount) !== offer.amountCents || unit.currency_code !== "USD";
+    // Delivered outside this site: keep the paid order visible to the team, activate nothing here.
+    if (offer.fulfilledByTeam) { review = true; continue; }
     offer.tiers.forEach((tier, index) => {
       lines.push({
         id: `paddle:${offer.priceId}${index ? `:${tier}` : ""}`,

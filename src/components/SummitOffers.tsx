@@ -126,28 +126,28 @@ export function FullSummitOffer() {
         <p className="academy-eyebrow summit-offer-eyebrow">New Year deal · AI AutoPilot Summit — Full Summit</p>
         <h2 id="full-summit-title">Two Summits. Seven days of action.</h2>
         <p className="summit-offer-lead">
-          When you buy Summit #1, we automatically include your ticket to Summit #2. Five days plus
-          two days: seven days of action, especially updated action January 2027.
+          The $197 Full Summit includes Summit #1 and a ticket to Summit #2. Five days plus two days
+          equals seven days of action, especially updated action January 2027.
         </p>
         <ul className="summit-offer-list">
           <li>
-            <strong>Summit #1 · September</strong>
-            <span>All five days, watchable now.</span>
+            <strong>Summit #1</strong>
+            <span>September, all five days, watchable now.</span>
           </li>
           <li>
-            <strong>Summit #2 · January 2027</strong>
-            <span>Your ticket to both public days is included.</span>
+            <strong>Summit #2</strong>
+            <span>Your ticket to two public days in January 2027.</span>
           </li>
         </ul>
-        <p className="summit-offer-deal">Pick it up before January 1st and you get both.</p>
+        <p className="summit-offer-deal">New Year deal: pick it up before the new year and you get both.</p>
         <div className="summit-offer-price">
           <span className="summit-offer-amount">$197</span>
           <span className="summit-offer-terms">one-time · both Summits</span>
         </div>
         <PaddleCheckoutButton offer="full_summit" label="Get the Full Summit" />
         <p className="academy-muted summit-offer-fine">
-          Secure checkout by Paddle. Your Summit #1 access opens automatically after payment. Create
-          your account with the same email you use at checkout.
+          Secure checkout by Paddle. Your Summit #1 access opens after payment. Create your account
+          with the same email you use at checkout.
         </p>
       </div>
     </section>
@@ -158,11 +158,11 @@ export function InnerCityOffer() {
   return (
     <section className="academy-section summit-offer summit-offer-inner-city" id="inner-city" aria-labelledby="inner-city-title">
       <div className="summit-offer-card summit-offer-card-gold">
-        <p className="academy-eyebrow summit-offer-eyebrow">The next level</p>
+        <p className="academy-eyebrow summit-offer-eyebrow">The top tier</p>
         <h2 id="inner-city-title">Inner City</h2>
         <p className="summit-offer-lead">
-          Inner City is where we build alongside you. You get our guided implementation classroom and
-          the complete Summit library, so you put your AI team to work with us, not alone.
+          Inner City is the top tier of our Masters community, where we build alongside you so you put
+          your AI team to work with us, not alone.
         </p>
         <div className="summit-offer-price">
           <span className="summit-offer-amount">$11,000</span>
@@ -170,8 +170,8 @@ export function InnerCityOffer() {
         </div>
         <PaddleCheckoutButton offer="inner_city" label="Join Inner City" />
         <p className="academy-muted summit-offer-fine">
-          Secure checkout by Paddle. Your access opens automatically after payment. Create your account
-          with the same email you use at checkout.
+          Secure checkout by Paddle. After payment, our team welcomes you into Inner City using the email
+          you use at checkout.
         </p>
       </div>
     </section>

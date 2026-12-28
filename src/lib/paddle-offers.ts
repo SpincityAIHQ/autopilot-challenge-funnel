@@ -7,7 +7,7 @@
  * tier or access rule is introduced for Paddle.
  */
 export type PaddleOfferId = "full_summit" | "inner_city";
-export type PaddleGrantTier = "vault" | "accelerator";
+export type PaddleGrantTier = "vault";
 
 export interface PaddleOffer {
   id: PaddleOfferId;
@@ -17,6 +17,11 @@ export interface PaddleOffer {
   currency: "USD";
   /** Existing tiers activated by one paid unit, in order. */
   tiers: readonly PaddleGrantTier[];
+  /**
+   * True when the purchase is delivered outside this site. The paid order is
+   * still recorded, flagged for the team, and activates nothing here.
+   */
+  fulfilledByTeam?: boolean;
 }
 
 export const PADDLE_OFFERS: readonly PaddleOffer[] = [
@@ -35,8 +40,10 @@ export const PADDLE_OFFERS: readonly PaddleOffer[] = [
     priceId: "pri_01mawmsa27a4nbaq2pxkg03bry",
     amountCents: 1100000,
     currency: "USD",
-    // Inner City opens the guided classroom and the complete Summit library.
-    tiers: ["accelerator", "vault"],
+    // Inner City is the top tier of the Masters community (Spin, Dec 25), which
+    // lives outside this site, so the team admits each buyer there.
+    tiers: [],
+    fulfilledByTeam: true,
   },
 ] as const;
 
