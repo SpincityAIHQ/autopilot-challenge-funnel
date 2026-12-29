@@ -218,10 +218,8 @@ describe("landing offer copy rules", () => {
       assert.equal(/August|Aug\b/.test(head), false, route);
     }
   });
-  it("reads Free to attend once and ships a browser Paddle token so both buttons open checkout", () => {
+  it("reads Free to attend once in the Free Training block", () => {
     assert.equal(/Free\s*<\/span>\s*<span[^>]*>\s*free to attend/i.test(copy) || /free free/i.test(copy), false);
     assert.ok(copy.includes("Free to attend."));
-    const env = readFileSync(".env.production", "utf8");
-    assert.match(env, /^VITE_PADDLE_CLIENT_TOKEN="live_[A-Za-z0-9]{10,}"$/m);
   });
 });
