@@ -172,16 +172,22 @@ describe("Paddle configuration and readback", () => {
 describe("landing offer copy rules", () => {
   const copy = readFileSync("src/components/SummitOffers.tsx", "utf8");
   const page = readFileSync("src/routes/index.tsx", "utf8");
-  it("places the video slot, the Full Summit block and the Inner City end offer on the landing page", () => {
-    const video = page.indexOf("<SummitSalesVideo"), bundle = page.indexOf("<FullSummitOffer"), end = page.indexOf("<InnerCityOffer");
-    assert.ok(video > -1 && bundle > video && end > bundle);
+  it("places the video slot, Free Training, the Full Summit block and the Inner City end offer on the landing page", () => {
+    const video = page.indexOf("<SummitSalesVideo"), free = page.indexOf("<FreeTrainingEvent"), bundle = page.indexOf("<FullSummitOffer"), end = page.indexOf("<InnerCityOffer");
+    assert.ok(video > -1 && free > video && bundle > free && end > bundle);
   });
-  it("names the end offer Inner City only, dates Summit #2 as the weekend of January 2–3, 2027, and mentions no VIP day", () => {
+  it("frames Free Training as free, on Sunday, January 3, 2027, through the free account, before Summit #2", () => {
+    for (const phrase of ["Free Training · Sunday, January 3, 2027", "free to attend", "front door to Summit #2 the following weekend, January 9–10, 2027", "Entry is through your free account", 'academyJoinHref("/class")'])
+      assert.ok(copy.includes(phrase), phrase);
+    assert.ok(page.includes('startDate: "2027-01-03"') && page.includes("isAccessibleForFree: true"));
+  });
+  it("names the end offer Inner City only, dates Summit #2 as the weekend of January 9–10, 2027, and mentions no VIP day", () => {
     assert.ok(copy.includes("Inner City"));
     assert.equal(/Q1/i.test(copy) || /Q1 Accelerator/i.test(page), false);
-    // Spin, Dec 28: Summit #2 is the weekend of January 2–3, 2027; no other day is published.
-    assert.ok(copy.includes("January 2–3, 2027"));
-    assert.equal(copy.replace(/January 2–3, 2027/g, "").match(/January\s+(?!2027\b)\d|Jan\.?\s+\d|\b\d{1,2}(st|nd|rd|th)\b/), null);
+    // Spin, Dec 28 7:50 PM: Summit #2 is January 9–10, 2027 and Free Training is Sunday, January 3, 2027.
+    assert.ok(copy.includes("January 9–10, 2027"));
+    assert.equal(/January 2–3/.test(copy) || /January 2–3/.test(page), false);
+    assert.equal(copy.replace(/January 9–10, 2027|January 3, 2027/g, "").match(/January\s+(?!2027\b)\d|Jan\.?\s+\d|\b\d{1,2}(st|nd|rd|th)\b/), null);
     assert.equal(/third day|day 3|day three/i.test(copy), false);
     assert.ok(copy.includes("January 2027"));
     assert.equal(/\bVIP\b/.test(copy), false);
@@ -190,8 +196,8 @@ describe("landing offer copy rules", () => {
     for (const phrase of [
       "The $197 Full Summit includes Summit #1 and a ticket to Summit #2, two public days",
       "September, all five days, watchable now",
-      "two public days on the\n          weekend of January 2–3, 2027",
-      "the weekend of January 2–3, 2027",
+      "two public days on the\n          weekend of January 9–10, 2027",
+      "the weekend of January 9–10, 2027",
       "Five days plus two days",
       "seven days of action, especially\n          updated action January 2027",
       "before the new year",
@@ -206,7 +212,7 @@ describe("landing offer copy rules", () => {
   it("carries January, never August, in the public metadata", () => {
     const meta = readFileSync("src/lib/site-meta.ts", "utf8");
     assert.equal(/August|Aug\b/.test(meta) || /August|Aug\b/.test(page), false);
-    assert.ok(meta.includes("January 2–3, 2027") && page.includes('startDate: "2027-01-02"'));
+    assert.ok(meta.includes("January 9–10, 2027") && page.includes('startDate: "2027-01-09"'));
     for (const route of ["src/routes/checkout.tsx", "src/routes/next-steps.tsx", "src/routes/reserve/index.tsx"]) {
       const head = readFileSync(route, "utf8").split("component:")[0];
       assert.equal(/August|Aug\b/.test(head), false, route);

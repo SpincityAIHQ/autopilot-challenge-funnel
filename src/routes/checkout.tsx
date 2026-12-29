@@ -21,7 +21,7 @@ export const Route = createFileRoute("/checkout")({
       {
         name: "description",
         content:
-          "Join AI AutoPilot Summit #2 live online, Saturday, January 2 and Sunday, January 3, 2027.",
+          "Join AI AutoPilot Summit #2 live online, Saturday, January 9 and Sunday, January 10, 2027.",
       },
       { name: "robots", content: "noindex" },
       { property: "og:url", content: "/checkout" },

@@ -119,6 +119,32 @@ export function SummitSalesVideo() {
   );
 }
 
+/** Free Training on Sunday, January 3, 2027: the front door to Summit #2 the following weekend. */
+export function FreeTrainingEvent() {
+  return (
+    <section className="academy-section summit-offer summit-offer-free" id="free-training" aria-labelledby="free-training-title">
+      <div className="summit-offer-card">
+        <p className="academy-eyebrow summit-offer-eyebrow">Free Training · Sunday, January 3, 2027</p>
+        <h2 id="free-training-title">Start here: Free Training.</h2>
+        <p className="summit-offer-lead">
+          Join us Sunday, January 3, 2027 for our newest webinar. It's free to attend, and it's your
+          front door to Summit #2 the following weekend, January 9–10, 2027.
+        </p>
+        <div className="summit-offer-price">
+          <span className="summit-offer-amount">Free</span>
+          <span className="summit-offer-terms">free to attend · free account</span>
+        </div>
+        <div className="summit-offer-cta">
+          <a className="academy-button summit-offer-button" href={academyJoinHref("/class")}>
+            Create your free account
+          </a>
+        </div>
+        <p className="academy-muted summit-offer-fine">Entry is through your free account.</p>
+      </div>
+    </section>
+  );
+}
+
 export function FullSummitOffer() {
   return (
     <section className="academy-section summit-offer summit-offer-bundle" id="full-summit" aria-labelledby="full-summit-title">
@@ -127,7 +153,7 @@ export function FullSummitOffer() {
         <h2 id="full-summit-title">Two Summits. Seven days of action.</h2>
         <p className="summit-offer-lead">
           The $197 Full Summit includes Summit #1 and a ticket to Summit #2, two public days on the
-          weekend of January 2–3, 2027. Five days plus two days equals seven days of action, especially
+          weekend of January 9–10, 2027. Five days plus two days equals seven days of action, especially
           updated action January 2027.
         </p>
         <ul className="summit-offer-list">
@@ -137,7 +163,7 @@ export function FullSummitOffer() {
           </li>
           <li>
             <strong>Summit #2</strong>
-            <span>Your ticket to two public days: the weekend of January 2–3, 2027.</span>
+            <span>Your ticket to two public days: the weekend of January 9–10, 2027.</span>
           </li>
         </ul>
         <p className="summit-offer-deal">New Year deal: pick it up before the new year and you get both.</p>
