@@ -124,11 +124,11 @@ export function FreeTrainingEvent() {
   return (
     <section className="academy-section summit-offer summit-offer-free" id="free-training" aria-labelledby="free-training-title">
       <div className="summit-offer-card">
-        <p className="academy-eyebrow summit-offer-eyebrow">Free Training · Sunday, January 3, 2027</p>
+        <p className="academy-eyebrow summit-offer-eyebrow">Free Training · Sunday, January 3, 2027 · 6:00 PM ET</p>
         <h2 id="free-training-title">Start here: Free Training.</h2>
         <p className="summit-offer-lead">
-          Join us Sunday, January 3, 2027 for our newest webinar. It's free to attend, and it's your
-          front door to Summit #2 the following weekend, January 9–10, 2027.
+          Join us Sunday, January 3, 2027 at 6:00 PM ET for our newest webinar. It's free to attend,
+          and it's your front door to Summit #2 the following weekend, January 9–10, 2027.
         </p>
         <div className="summit-offer-price">
           <span className="summit-offer-amount">Free to attend.</span>
@@ -152,7 +152,7 @@ export function FullSummitOffer() {
         <h2 id="full-summit-title">Two Summits. Seven days of action.</h2>
         <p className="summit-offer-lead">
           The $197 Full Summit includes Summit #1 and a ticket to Summit #2, two public days on the
-          weekend of January 9–10, 2027. Five days plus two days equals seven days of action, especially
+          weekend of January 9–10, 2027, from 12:00 to 6:00 PM ET each day. Five days plus two days equals seven days of action, especially
           updated action January 2027.
         </p>
         <ul className="summit-offer-list">
@@ -162,7 +162,7 @@ export function FullSummitOffer() {
           </li>
           <li>
             <strong>Summit #2</strong>
-            <span>Your ticket to two public days: the weekend of January 9–10, 2027.</span>
+            <span>Your ticket to two public days: Saturday, January 9 and Sunday, January 10, 2027, 12:00–6:00 PM ET both days.</span>
           </li>
         </ul>
         <p className="summit-offer-deal">New Year deal: pick it up before the new year and you get both.</p>

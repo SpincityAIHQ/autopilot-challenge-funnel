@@ -4,28 +4,27 @@ import { AcademyFrame } from "@/components/AcademyFrame";
 import { useAcademySession } from "@/lib/academy-client";
 import { FreeTrainingEvent, FullSummitOffer, InnerCityOffer, SummitSalesVideo } from "@/components/SummitOffers";
 import { SUMMIT_TITLE, SUMMIT_DESCRIPTION, CANONICAL_HOME_URL, SOCIAL_IMAGE_URL } from "@/lib/site-meta";
-/** Summit #2: two public days, live online, the weekend of January 9–10, 2027. */
+/** Summit #2: two public days, live online, January 9–10, 2027, 12:00–6:00 PM ET both days. */
 const SUMMIT_2_EVENT = {
   "@context": "https://schema.org",
   "@type": "Event",
   name: "AI AutoPilot Summit #2",
   description: "Two public days of AI AutoPilot Summit, live online.",
-  startDate: "2027-01-09",
-  endDate: "2027-01-10",
+  startDate: "2027-01-09T12:00:00-05:00",
+  endDate: "2027-01-10T18:00:00-05:00",
   eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
   eventStatus: "https://schema.org/EventScheduled",
   location: { "@type": "VirtualLocation", url: CANONICAL_HOME_URL },
   image: [SOCIAL_IMAGE_URL],
   organizer: { "@type": "Organization", name: "SpinCityHQ", url: CANONICAL_HOME_URL },
 };
-/** Free Training: our newest webinar, free to attend, Sunday, January 3, 2027. */
+/** Free Training: our newest webinar, free to attend, Sunday, January 3, 2027 at 6:00 PM ET. */
 const FREE_TRAINING_EVENT = {
   "@context": "https://schema.org",
   "@type": "Event",
   name: "AI AutoPilot Free Training",
   description: "Our newest webinar, free to attend, and the front door to AI AutoPilot Summit #2.",
-  startDate: "2027-01-03",
-  endDate: "2027-01-03",
+  startDate: "2027-01-03T18:00:00-05:00",
   isAccessibleForFree: true,
   eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
   eventStatus: "https://schema.org/EventScheduled",

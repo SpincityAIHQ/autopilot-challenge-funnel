@@ -184,7 +184,7 @@ describe("landing offer copy rules", () => {
   it("frames Free Training as free, on Sunday, January 3, 2027, through the free account, before Summit #2", () => {
     for (const phrase of ["Free Training · Sunday, January 3, 2027", "free to attend", "front door to Summit #2 the following weekend, January 9–10, 2027", "Entry is through your free account", 'academyJoinHref("/class")'])
       assert.ok(copy.includes(phrase), phrase);
-    assert.ok(page.includes('startDate: "2027-01-03"') && page.includes("isAccessibleForFree: true"));
+    assert.ok(page.includes('startDate: "2027-01-03T18:00:00-05:00"') && page.includes("isAccessibleForFree: true"));
   });
   it("names the end offer Inner City only, dates Summit #2 as the weekend of January 9–10, 2027, and mentions no VIP day", () => {
     assert.ok(copy.includes("Inner City"));
@@ -192,7 +192,7 @@ describe("landing offer copy rules", () => {
     // Spin, Dec 28 7:50 PM: Summit #2 is January 9–10, 2027 and Free Training is Sunday, January 3, 2027.
     assert.ok(copy.includes("January 9–10, 2027"));
     assert.equal(/January 2–3/.test(copy) || /January 2–3/.test(page), false);
-    assert.equal(copy.replace(/January 9–10, 2027|January 3, 2027/g, "").match(/January\s+(?!2027\b)\d|Jan\.?\s+\d|\b\d{1,2}(st|nd|rd|th)\b/), null);
+    assert.equal(copy.replace(/January 9–10, 2027|January 3, 2027|Saturday, January 9 and Sunday, January 10, 2027/g, "").match(/January\s+(?!2027\b)\d|Jan\.?\s+\d|\b\d{1,2}(st|nd|rd|th)\b/), null);
     assert.equal(/third day|day 3|day three/i.test(copy), false);
     assert.ok(copy.includes("January 2027"));
     assert.equal(/\bVIP\b/.test(copy), false);
@@ -207,7 +207,7 @@ describe("landing offer copy rules", () => {
       "seven days of action, especially\n          updated action January 2027",
       "before the new year",
     ])
-      assert.ok(copy.includes(phrase), phrase);
+      assert.ok(copy.replace(/\s+/g, " ").includes(phrase.replace(/\s+/g, " ")), phrase);
     assert.equal(/\b(income|earn|revenue|profit|make \$|six figures|guarantee)/i.test(copy), false);
   });
   it("speaks as we/us, never solo I", () => {
@@ -217,7 +217,7 @@ describe("landing offer copy rules", () => {
   it("carries January, never August, in the public metadata", () => {
     const meta = readFileSync("src/lib/site-meta.ts", "utf8");
     assert.equal(/August|Aug\b/.test(meta) || /August|Aug\b/.test(page), false);
-    assert.ok(meta.includes("January 9–10, 2027") && page.includes('startDate: "2027-01-09"'));
+    assert.ok(meta.includes("January 9–10, 2027") && page.includes('startDate: "2027-01-09T12:00:00-05:00"'));
     for (const route of ["src/routes/checkout.tsx", "src/routes/next-steps.tsx", "src/routes/reserve/index.tsx"]) {
       const head = readFileSync(route, "utf8").split("component:")[0];
       assert.equal(/August|Aug\b/.test(head), false, route);
@@ -226,5 +226,32 @@ describe("landing offer copy rules", () => {
   it("reads Free to attend once in the Free Training block", () => {
     assert.equal(/Free\s*<\/span>\s*<span[^>]*>\s*free to attend/i.test(copy) || /free free/i.test(copy), false);
     assert.ok(copy.includes("Free to attend."));
+  });
+});
+
+describe("final legal pages for Paddle's domain review", () => {
+  const privacy = readFileSync("src/routes/privacy.tsx", "utf8");
+  const terms = readFileSync("src/routes/terms.tsx", "utf8");
+  const refunds = readFileSync("src/routes/refund-policy.tsx", "utf8");
+  it("carries no draft or pending labels and stays indexable", () => {
+    for (const page of [privacy, terms, refunds]) {
+      assert.equal(/pre-launch|\bdraft\b|pending|counsel review|noindex/i.test(page), false);
+    }
+  });
+  it("names Paddle as merchant of record on all three pages", () => {
+    assert.ok(/Paddle is the merchant of\s+record/.test(privacy));
+    assert.ok(/Merchant of Record for orders placed through its checkout/.test(terms));
+    assert.ok(/Paddle is the merchant of record/.test(refunds));
+  });
+  it("has acceptance, ownership and suspension sections in the terms", () => {
+    for (const heading of ["Agreeing to these terms", "Ownership", "When access ends", "Acceptable use"]) assert.ok(terms.includes(heading), heading);
+  });
+  it("mirrors the book's 14-day Paddle refund window", () => {
+    assert.ok(refunds.includes("within 14 days of purchase"));
+  });
+  it("shows the event times", () => {
+    const copy = readFileSync("src/components/SummitOffers.tsx", "utf8");
+    assert.ok(copy.includes("January 3, 2027 · 6:00 PM ET") && copy.includes("12:00–6:00 PM ET both days"));
+    assert.ok(terms.includes("12:00–6:00 PM ET both days") && terms.includes("6:00 PM ET"));
   });
 });

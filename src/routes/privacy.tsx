@@ -5,14 +5,13 @@ export const Route = createFileRoute("/privacy")({
     meta: [
       { title: "Privacy — AI AutoPilot Summit & NEXStep" },
       { property: "og:title", content: "Privacy — AI AutoPilot Summit & NEXStep" },
-      { property: "og:description", content: "How the AI AutoPilot Summit uses account information, saved learning activity, AI assistance and communication choices. Policy review pending." },
+      { property: "og:description", content: "How the AI AutoPilot Summit uses account information, saved learning activity, AI assistance and communication choices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex,nofollow" },
       {
         name: "description",
         content:
-          "How the AI AutoPilot Summit uses account information, saved learning activity, AI assistance and communication choices. Policy review pending.",
+          "How the AI AutoPilot Summit uses account information, saved learning activity, AI assistance and communication choices.",
       },
       { property: "og:url", content: "/privacy" },
     ],
@@ -30,7 +29,7 @@ function Privacy() {
       <p className="eyebrow mt-4">Your learning · Your information</p>
       <h1 className="mt-3 font-display text-2xl text-foreground">Privacy Notice</h1>
       <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-        Last updated: 2026-09-09 · Policy review pending
+        Last updated: 2026-12-29
       </p>
 
       <div className="mt-8 space-y-4 text-sm leading-relaxed">
@@ -57,8 +56,11 @@ function Privacy() {
             <strong className="text-foreground">Purchases and access.</strong> Registration
             and purchaser records, including previously imported Summit lists; order email,
             order and product identifiers, payment or refund status, ticket access and access
-            codes. Payment details are entered at the Shopify checkout and handled by Shopify
-            and its payment providers, rather than in the classroom.
+            codes. Summit purchases are made through the Paddle checkout. Paddle is the merchant of
+            record: it collects your billing and payment details, processes the payment, handles
+            tax and sends your receipt. We receive the order details needed to open your access
+            and never see or store card numbers. Earlier Summit orders were placed through the
+            Shopify checkout and handled by Shopify and its payment providers.
           </li>
           <li>
             <strong className="text-foreground">Service records.</strong> Checkout-link
@@ -120,8 +122,10 @@ function Privacy() {
           {" "}for the hosted application and AI gateway,{" "}
           <a className="underline" href="https://vimeo.com/legal/privacy">Vimeo</a>
           {" "}for embedded recordings,{" "}
+          <a className="underline" href="https://www.paddle.com/legal/privacy">Paddle</a>
+          {" "}as merchant of record for Summit purchases, payments, tax and receipts,{" "}
           <a className="underline" href="https://www.shopify.com/legal/privacy">Shopify</a>
-          {" "}for checkout and order information, and{" "}
+          {" "}for earlier checkout and order information, and{" "}
           <a className="underline" href="https://www.gohighlevel.com/privacy-policy">GoHighLevel</a>
           {" "}for contacts and messaging. These services process information needed for the
           features you use. Their notices provide additional information about their own
@@ -171,8 +175,8 @@ function Privacy() {
         </p>
 
         <p className="mt-8 text-xs">
-          SpincityHQ LLC · Atlanta, GA. This updated operational notice remains pending policy
-          review; it does not represent a completed legal review or certification.
+          SpincityHQ LLC · Atlanta, GA ·{" "}
+          <a className="underline" href="mailto:Sebastian@spincityhq.com">Sebastian@spincityhq.com</a>
         </p>
       </div>
     </main>

@@ -77,8 +77,8 @@ describe("brand-owned share metadata", () => {
     expect(ROOT).not.toContain("application/ld+json");
     expect(LANDING).toContain("application/ld+json");
     expect(LANDING).toContain("VirtualLocation");
-    expect(LANDING).toContain('startDate: "2027-01-09"');
-    expect(LANDING).toContain('endDate: "2027-01-10"');
+    expect(LANDING).toContain('startDate: "2027-01-09T12:00:00-05:00"');
+    expect(LANDING).toContain('endDate: "2027-01-10T18:00:00-05:00"');
     expect(AUDIT).toContain('name: "robots", content: "noindex,nofollow"');
   });
 });
