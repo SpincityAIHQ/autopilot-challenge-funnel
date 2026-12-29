@@ -1,14 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readLimitedBody } from "./academy-http.server";
 import { paddleOfferByPrice } from "./paddle-offers";
-import { GATEWAY_BASE_URL, type PaddleEnv } from "./paddle.server";
 
 /**
- * Payments for the Summit offers.
+ * Paddle Billing payments.
  *
- * The webhook only proves that the provider wants us to look at a transaction:
- * it is signature-checked, then stored as a durable receipt. The grant decision
- * is made later from a provider API readback alone, and is handed to the same
+ * The webhook only proves that Paddle wants us to look at a transaction: it is
+ * signature-checked, then stored as a durable receipt. The grant decision is
+ * made later from Paddle API readback alone, and is handed to the same
  * `academy_reconcile_order` path every other provider uses. Webhook bodies and
  * browser claims never enter the grant decision.
  */
@@ -21,6 +20,7 @@ export type PaddleOrderSnapshot = {
 const transactionId = /^txn_[a-z0-9]{20,40}$/;
 const eventIdPattern = /^evt_[a-z0-9]{20,40}$/;
 const SIGNATURE_TOLERANCE_SECONDS = 300;
+const API_BASE = { production: "https://api.paddle.com", sandbox: "https://sandbox-api.paddle.com" } as const;
 export const PADDLE_TOPICS = new Set([
   "transaction.paid",
   "transaction.completed",
@@ -43,35 +43,20 @@ function stamp(value: unknown): number {
   if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) throw new Error("PADDLE_INVALID_UPDATE_TIME");
   return Date.parse(value);
 }
-/** The provider sends money as integer strings in the lowest denomination. */
+/** Paddle sends money as integer strings in the lowest denomination. */
 function cents(value: unknown): number | null {
   if (typeof value !== "string" || !/^\d{1,12}$/.test(value)) return null;
   return Number(value);
 }
-/**
- * The human-readable ID the app gave a price when it was created. The provider
- * returns it as `import_meta.external_id`; the camelCase spelling is accepted
- * too so a response that has already been normalised still matches.
- */
-function externalId(value: Json): string | null {
-  const meta = value.import_meta ?? value.importMeta;
-  if (!meta || typeof meta !== "object" || Array.isArray(meta)) return null;
-  const id = (meta as Json).external_id ?? (meta as Json).externalId;
-  return typeof id === "string" && id.trim() ? id.trim() : null;
-}
 
-/**
- * Credentials for one environment. The test account is tried first in user
- * flows, the live account only in the published app; a missing key fails closed.
- */
-export function paddlePaymentConfiguration(
-  environment: PaddleEnv,
-  env: Record<string, string | undefined> = process.env,
-) {
-  const apiKey = (environment === "sandbox" ? env.PADDLE_SANDBOX_API_KEY : env.PADDLE_LIVE_API_KEY)?.trim();
-  const secret = (environment === "sandbox" ? env.PAYMENTS_SANDBOX_WEBHOOK_SECRET : env.PAYMENTS_LIVE_WEBHOOK_SECRET)?.trim();
-  if (!apiKey || apiKey.length < 20 || !secret || secret.length < 20) throw new Error("PADDLE_PAYMENTS_NOT_CONFIGURED");
-  return { apiKey, secret, environment, apiBase: GATEWAY_BASE_URL };
+export function paddlePaymentConfiguration(env: Record<string, string | undefined> = process.env) {
+  if (env.ACADEMY_PADDLE_PAYMENTS_ENABLED !== "true") throw new Error("PADDLE_PAYMENTS_NOT_ENABLED");
+  const apiKey = env.PADDLE_API_KEY?.trim();
+  const secret = env.PADDLE_WEBHOOK_SECRET?.trim();
+  const environment = (env.PADDLE_ENVIRONMENT?.trim() || "production") as keyof typeof API_BASE;
+  if (!apiKey || apiKey.length < 20 || !secret || secret.length < 20 || !(environment in API_BASE))
+    throw new Error("PADDLE_PAYMENTS_NOT_CONFIGURED");
+  return { apiKey, secret, environment, apiBase: API_BASE[environment] };
 }
 
 /** Verifies `Paddle-Signature: ts=...;h1=...` over `${ts}:${rawBody}`. */
@@ -93,23 +78,23 @@ export function verifyPaddleSignature(raw: string, header: string | null, secret
   });
 }
 
-/** Pure grant decision from a transaction read back from the provider (with `include=customer`). */
-export function evaluatePaddleTransaction(value: unknown, config: { environment: PaddleEnv }): PaddleOrderSnapshot {
+/** Pure grant decision from a Paddle transaction read back from the API (with `include=customer`). */
+export function evaluatePaddleTransaction(value: unknown, config: { environment: string }): PaddleOrderSnapshot {
   const tx = object(value), id = txn(tx.id);
   const updated = stamp(tx.updated_at);
   const customer = tx.customer && typeof tx.customer === "object" ? object(tx.customer) : {};
   const email = typeof customer.email === "string" ? customer.email.trim().toLowerCase() : "";
   let review = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254;
   review ||= customer.id !== undefined && customer.id !== tx.customer_id;
-  // Only one-time USD purchases sold from this site are eligible; test money never grants.
-  review ||= config.environment !== "live" || tx.currency_code !== "USD" || Boolean(tx.subscription_id);
+  // Only one-time USD purchases sold from this site are eligible; sandbox never grants.
+  review ||= config.environment !== "production" || tx.currency_code !== "USD" || Boolean(tx.subscription_id);
   const items = Array.isArray(tx.items) ? tx.items : [];
   review ||= !items.length || items.length > 10;
   const seen = new Set<string>();
   const lines: PaddleOrderSnapshot["lines"] = [];
   for (const raw of items.slice(0, 10)) {
     const item = object(raw), price = object(item.price);
-    const offer = paddleOfferByPrice(externalId(price) ?? price.id);
+    const offer = paddleOfferByPrice(price.id);
     if (!offer) { review = true; continue; }
     if (seen.has(offer.priceId)) { review = true; continue; }
     seen.add(offer.priceId);
@@ -143,25 +128,15 @@ export function evaluatePaddleTransaction(value: unknown, config: { environment:
   return { id: `paddle:${id}`, email, updatedAt: new Date(updated).toISOString(), status, needsReview: review, lines };
 }
 
-export function createPaddlePaymentReader(
-  environment: PaddleEnv,
-  env: Record<string, string | undefined> = process.env,
-  fetchImpl: typeof fetch = globalThis.fetch,
-) {
-  const config = paddlePaymentConfiguration(environment, env);
-  const lovableApiKey = env.LOVABLE_API_KEY?.trim() ?? "";
+export function createPaddlePaymentReader(env: Record<string, string | undefined> = process.env, fetchImpl: typeof fetch = globalThis.fetch) {
+  const config = paddlePaymentConfiguration(env);
   return {
     secret: config.secret,
     environment: config.environment,
     async transaction(id: string) {
       txn(id);
       const response = await fetchImpl(`${config.apiBase}/transactions/${id}?include=customer`, {
-        headers: {
-          Authorization: `Bearer ${config.apiKey}`,
-          "X-Connection-Api-Key": config.apiKey,
-          "Lovable-API-Key": lovableApiKey,
-          Accept: "application/json",
-        },
+        headers: { Authorization: `Bearer ${config.apiKey}`, Accept: "application/json" },
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw new Error("PADDLE_READBACK_UNAVAILABLE");
@@ -182,21 +157,8 @@ export function createPaddlePaymentReader(
 export async function reconcilePaddleOrder(namespacedId: string) {
   const parts = namespacedId.split(":");
   if (parts.length !== 2 || parts[0] !== "paddle") throw new Error("PADDLE_INVALID_ORDER_NAMESPACE");
-  const id = txn(parts[1]);
-  // A durable receipt does not record which account it came from, so the live
-  // account is read first and the test account second. Test money never grants
-  // access, so a test transaction that lands here is recorded for review.
-  let snapshot: PaddleOrderSnapshot | null = null;
-  let lastError: unknown = null;
-  for (const environment of ["live", "sandbox"] as const) {
-    try {
-      snapshot = await createPaddlePaymentReader(environment).order(id);
-      break;
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  if (!snapshot) throw lastError instanceof Error ? lastError : new Error("PADDLE_READBACK_UNAVAILABLE");
+  const reader = createPaddlePaymentReader();
+  const snapshot = await reader.order(txn(parts[1]));
   const { academyDb } = await import("./academy.server");
   const result = await academyDb().rpc("academy_reconcile_order", {
     p_order: snapshot.id, p_email: snapshot.email, p_updated: snapshot.updatedAt,
@@ -221,9 +183,9 @@ export function paddleNotificationReference(body: unknown): { eventId: string; t
   return { eventId: `paddle:${event.event_id}`, topic: `paddle/${topic}`, orderId: `paddle:${txn(reference)}` };
 }
 
-export async function handlePaddleWebhook(request: Request, environment: PaddleEnv) {
+export async function handlePaddleWebhook(request: Request) {
   let config: ReturnType<typeof paddlePaymentConfiguration>;
-  try { config = paddlePaymentConfiguration(environment); } catch { return new Response("Not configured", { status: 503 }); }
+  try { config = paddlePaymentConfiguration(); } catch { return new Response("Not configured", { status: 503 }); }
   let raw: string;
   try { raw = await readLimitedBody(request, 256000); } catch { return new Response("Payload too large", { status: 413 }); }
   if (!verifyPaddleSignature(raw, request.headers.get("paddle-signature"), config.secret))

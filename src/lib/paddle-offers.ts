@@ -1,10 +1,10 @@
 /**
- * Offers sold on the landing page.
+ * Paddle offers sold on the landing page.
  *
- * `priceId` is the human-readable ID the app gave the price when it was
- * created. It is stable across the test and live accounts, so the frontend
- * references it and the provider's own internal ID is resolved at checkout
- * time instead of being stored here.
+ * Price IDs are public Paddle identifiers (they are also sent from the browser
+ * to open checkout), so they live here and not in a secret. Each offer lists
+ * the existing academy tiers a verified, fully paid purchase activates; no new
+ * tier or access rule is introduced for Paddle.
  */
 export type PaddleOfferId = "full_summit" | "inner_city";
 export type PaddleGrantTier = "vault";
@@ -28,7 +28,7 @@ export const PADDLE_OFFERS: readonly PaddleOffer[] = [
   {
     id: "full_summit",
     name: "AI AutoPilot Summit — Full Summit",
-    priceId: "full_summit",
+    priceId: "pri_01mawm8xca49b0tghxbwvmkf9j",
     amountCents: 19700,
     currency: "USD",
     // "vault" is the complete Summit: both main days, both after-hours sessions and Day 3.
@@ -37,7 +37,7 @@ export const PADDLE_OFFERS: readonly PaddleOffer[] = [
   {
     id: "inner_city",
     name: "Inner City",
-    priceId: "inner_city",
+    priceId: "pri_01mawmsa27a4nbaq2pxkg03bry",
     amountCents: 1100000,
     currency: "USD",
     // Inner City is the top tier of the Masters community (Spin, Dec 25), which

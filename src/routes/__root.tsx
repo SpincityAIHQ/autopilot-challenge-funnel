@@ -14,7 +14,6 @@ import appCss from "../styles.css?url";
 import academyCss from "../academy.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BrandFrame } from "@/components/BrandFrame";
-import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import {
   CANONICAL_HOME_URL,
   SOCIAL_IMAGE_ALT,
@@ -192,7 +191,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <PaymentTestModeBanner />
       {isReserveRoute ? (
         <Outlet />
       ) : (

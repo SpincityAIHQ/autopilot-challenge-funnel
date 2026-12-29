@@ -2,27 +2,70 @@ import { useCallback, useState } from "react";
 import { VideoSlot } from "./VideoSlot";
 import { normalizeVideoEmbedUrl } from "@/lib/video-embed";
 import { academyJoinHref } from "@/lib/academy-navigation";
-import { getPaddlePriceId, hasPaddleToken, initializePaddle } from "@/lib/paddle";
 import { paddleOffer, type PaddleOfferId } from "@/lib/paddle-offers";
 
 /**
  * Landing-page selling blocks: the sales video slot, the Full Summit bundle
- * and the Inner City end offer. Checkout runs in the provider's own overlay;
- * this page never sees card details and never grants access. Access opens only
- * after a signed notification is verified against the provider's API.
+ * and the Inner City end offer. Checkout runs in Paddle's own overlay; this
+ * page never sees card details and never grants access. Access opens only
+ * after Paddle's signed notification is verified against Paddle's API.
  */
 
+type PaddleGlobal = {
+  Environment: { set: (env: "sandbox" | "production") => void };
+  Initialize: (options: { token: string }) => void;
+  Checkout: {
+    open: (options: {
+      items: { priceId: string; quantity: number }[];
+      customData?: Record<string, string>;
+      settings?: { displayMode?: "overlay"; theme?: "dark" | "light"; successUrl?: string };
+    }) => void;
+  };
+};
+
+const PADDLE_SCRIPT = "https://cdn.paddle.com/paddle/v2/paddle.js";
+let paddleReady: Promise<PaddleGlobal> | null = null;
+
+function paddleToken(): string | null {
+  const raw = (import.meta.env as Record<string, string | undefined>).VITE_PADDLE_CLIENT_TOKEN;
+  const token = typeof raw === "string" ? raw.trim() : "";
+  return /^(live|test)_[A-Za-z0-9]{10,}$/.test(token) ? token : null;
+}
+
+function loadPaddle(token: string): Promise<PaddleGlobal> {
+  if (paddleReady) return paddleReady;
+  paddleReady = new Promise<PaddleGlobal>((resolve, reject) => {
+    const start = () => {
+      const paddle = (window as unknown as { Paddle?: PaddleGlobal }).Paddle;
+      if (!paddle) return reject(new Error("PADDLE_UNAVAILABLE"));
+      if (token.startsWith("test_")) paddle.Environment.set("sandbox");
+      paddle.Initialize({ token });
+      resolve(paddle);
+    };
+    if ((window as unknown as { Paddle?: PaddleGlobal }).Paddle) return start();
+    const script = document.createElement("script");
+    script.src = PADDLE_SCRIPT;
+    script.async = true;
+    script.onload = start;
+    script.onerror = () => reject(new Error("PADDLE_UNAVAILABLE"));
+    document.head.appendChild(script);
+  }).catch((error) => {
+    paddleReady = null;
+    throw error;
+  });
+  return paddleReady;
+}
+
 export function PaddleCheckoutButton({ offer, label, className }: { offer: PaddleOfferId; label: string; className?: string }) {
-  const ready = hasPaddleToken();
+  const token = paddleToken();
   const [state, setState] = useState<"idle" | "opening" | "error">("idle");
   const open = useCallback(async () => {
-    if (!ready) return;
+    if (!token) return;
     setState("opening");
     try {
-      const paddle = await initializePaddle();
-      const priceId = await getPaddlePriceId(paddleOffer(offer).priceId);
+      const paddle = await loadPaddle(token);
       paddle.Checkout.open({
-        items: [{ priceId, quantity: 1 }],
+        items: [{ priceId: paddleOffer(offer).priceId, quantity: 1 }],
         customData: { offer },
         settings: {
           displayMode: "overlay",
@@ -34,7 +77,7 @@ export function PaddleCheckoutButton({ offer, label, className }: { offer: Paddl
     } catch {
       setState("error");
     }
-  }, [offer, ready]);
+  }, [offer, token]);
 
   return (
     <div className="summit-offer-cta">
@@ -42,12 +85,12 @@ export function PaddleCheckoutButton({ offer, label, className }: { offer: Paddl
         type="button"
         className={className ?? "academy-button summit-offer-button"}
         onClick={open}
-        disabled={!ready || state === "opening"}
+        disabled={!token || state === "opening"}
         data-price-id={paddleOffer(offer).priceId}
       >
         {state === "opening" ? "Opening secure checkout…" : label}
       </button>
-      {!ready ? (
+      {!token ? (
         <p className="academy-muted summit-offer-fine">Secure checkout is being connected.</p>
       ) : state === "error" ? (
         <p className="academy-muted summit-offer-fine" role="alert">
