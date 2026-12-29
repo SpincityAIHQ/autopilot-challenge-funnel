@@ -3,7 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy — AI AutoPilot Summit & SPINXP" },
+      { title: "Privacy — AI AutoPilot Summit & NEXStep" },
+      { property: "og:title", content: "Privacy — AI AutoPilot Summit & NEXStep" },
+      { property: "og:description", content: "How the AI AutoPilot Summit uses account information, saved learning activity, AI assistance and communication choices. Policy review pending." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex,nofollow" },
       {
         name: "description",
@@ -32,7 +36,7 @@ function Privacy() {
       <div className="mt-8 space-y-4 text-sm leading-relaxed">
         <p>
           SpincityHQ LLC dba NuAmenti operates the AI AutoPilot Summit learning experience,
-          powered by SPINXP. This notice describes the information used to open your classroom,
+          powered by NEXStep. This notice describes the information used to open your classroom,
           remember your progress, provide learning support and manage your access.
         </p>
 
@@ -66,7 +70,7 @@ function Privacy() {
 
         <h2 className="mt-6 font-heading text-base text-foreground">How learning support works</h2>
         <p>
-          Saved activity restores your place and helps SPINXP select a useful next step, such as
+          Saved activity restores your place and helps NEXStep select a useful next step, such as
           revisiting a chapter, practicing a missed concept or revising an activity. Recorded
           playback is a signal from the player; it does not prove attention or mastery.
           Submitting an activity makes it available for instructor review. Course administrators
@@ -137,14 +141,14 @@ function Privacy() {
           Clearing site storage or signing out removes local sign-in state, not the learning
           records saved to your account. Vimeo playback, hosted fonts and other connected
           services receive browser requests when their content loads. The classroom requests
-          Vimeo’s privacy-mode setting, while SPINXP separately saves viewing progress for
+          Vimeo’s privacy-mode setting, while NEXStep separately saves viewing progress for
           your course experience.
         </p>
 
-        <h2 className="mt-6 font-heading text-base text-foreground">Improving SPINXP and NuAmenti</h2>
+        <h2 className="mt-6 font-heading text-base text-foreground">Improving NEXStep and NuAmenti</h2>
         <p>
           Course activity and service totals help us find confusing lessons, interrupted
-          learning journeys and delivery problems, and improve this SPINXP and NuAmenti
+          learning journeys and delivery problems, and improve this NEXStep and NuAmenti
           experience. Aggregate counts in the instructor dashboard are separate from the
           identifiable records used to support an individual student. Your account records
           are not made anonymous simply because we also display totals.

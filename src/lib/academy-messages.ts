@@ -111,7 +111,7 @@ export function composeWelcomeMessage(paid: boolean, assistant: "Thoth" | "AI Sp
     paid ? "Your AI AutoPilot learning space is ready" : "Your AI AutoPilot learning account is ready",
     [
       paid ? "Your lesson access is matched to this account. Open your dashboard to see the lessons included in your ticket." : freeVideoReady ? "Your free training is ready. Start with one business bottleneck you want to solve." : "Your account is ready. You can explore the introductory lesson notes and activity sheet; the free training recording is not available yet.",
-      `Welcome to the SPINXP.ai learning experience behind AI AutoPilot. ${assistant} is your AI guide inside the platform. Your saved viewing progress, knowledge checks and activity responses give your guide context for the lesson you are working on.`,
+      `Welcome to the NEXStep learning experience behind AI AutoPilot. ${assistant} is your AI guide inside the platform. Your saved viewing progress, knowledge checks and activity responses give your guide context for the lesson you are working on.`,
       "Before you begin, choose one repeated task or business bottleneck you want to improve. Keep that real example beside you as you work through the training.",
       freeVideoReady || paid
         ? "Watch a short section while signed in, then ask your guide about anything unclear. Use the knowledge check to test your understanding and the activity sheet to apply one idea. Save your work and use your dashboard to continue later."
