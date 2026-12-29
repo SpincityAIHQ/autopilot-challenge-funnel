@@ -131,8 +131,7 @@ export function FreeTrainingEvent() {
           front door to Summit #2 the following weekend, January 9–10, 2027.
         </p>
         <div className="summit-offer-price">
-          <span className="summit-offer-amount">Free</span>
-          <span className="summit-offer-terms">free to attend · free account</span>
+          <span className="summit-offer-amount">Free to attend.</span>
         </div>
         <div className="summit-offer-cta">
           <a className="academy-button summit-offer-button" href={academyJoinHref("/class")}>
