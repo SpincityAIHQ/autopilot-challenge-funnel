@@ -12,7 +12,7 @@ export const Route = createFileRoute("/reserve/")({
       {
         name: "description",
         content:
-          "Reserve your seat for the AI AutoPilot 2-Day Summit — August 29-30, 11 AM-4 PM ET.",
+          "Reserve your seat for AI AutoPilot Summit #2 — January 2–3, 2027, live online.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],

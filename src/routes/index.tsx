@@ -4,11 +4,26 @@ import { GUIDES } from "@/lib/academy";
 import { FunnelVideoSlot } from "@/components/FunnelVideoSlot";
 import { FullSummitOffer, InnerCityOffer, SummitSalesVideo } from "@/components/SummitOffers";
 import { academyJoinHref } from "@/lib/academy-navigation";
-import { SUMMIT_TITLE, SUMMIT_DESCRIPTION, CANONICAL_HOME_URL } from "@/lib/site-meta";
+import { SUMMIT_TITLE, SUMMIT_DESCRIPTION, CANONICAL_HOME_URL, SOCIAL_IMAGE_URL } from "@/lib/site-meta";
+/** Summit #2: two public days, live online, the weekend of January 2–3, 2027. */
+const SUMMIT_2_EVENT = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: "AI AutoPilot Summit #2",
+  description: "Two public days of AI AutoPilot Summit, live online.",
+  startDate: "2027-01-02",
+  endDate: "2027-01-03",
+  eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+  eventStatus: "https://schema.org/EventScheduled",
+  location: { "@type": "VirtualLocation", url: CANONICAL_HOME_URL },
+  image: [SOCIAL_IMAGE_URL],
+  organizer: { "@type": "Organization", name: "SpinCityHQ", url: CANONICAL_HOME_URL },
+};
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [{ title: SUMMIT_TITLE }, { name: "description", content: SUMMIT_DESCRIPTION }],
     links: [{ rel: "canonical", href: CANONICAL_HOME_URL }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(SUMMIT_2_EVENT) }],
   }),
   component: Home,
 });

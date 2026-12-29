@@ -126,8 +126,9 @@ export function FullSummitOffer() {
         <p className="academy-eyebrow summit-offer-eyebrow">New Year deal · AI AutoPilot Summit — Full Summit</p>
         <h2 id="full-summit-title">Two Summits. Seven days of action.</h2>
         <p className="summit-offer-lead">
-          The $197 Full Summit includes Summit #1 and a ticket to Summit #2. Five days plus two days
-          equals seven days of action, especially updated action January 2027.
+          The $197 Full Summit includes Summit #1 and a ticket to Summit #2, two public days on the
+          weekend of January 2–3, 2027. Five days plus two days equals seven days of action, especially
+          updated action January 2027.
         </p>
         <ul className="summit-offer-list">
           <li>
@@ -136,7 +137,7 @@ export function FullSummitOffer() {
           </li>
           <li>
             <strong>Summit #2</strong>
-            <span>Your ticket to two public days in January 2027.</span>
+            <span>Your ticket to two public days: the weekend of January 2–3, 2027.</span>
           </li>
         </ul>
         <p className="summit-offer-deal">New Year deal: pick it up before the new year and you get both.</p>

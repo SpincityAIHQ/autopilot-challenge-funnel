@@ -14,7 +14,7 @@ export const Route = createFileRoute("/next-steps")({
       {
         name: "description",
         content:
-          "Your confirmed Summit access, calendar links, inbox instructions, resources, and preparation steps for August 29–30.",
+          "Your confirmed Summit access, calendar links, inbox instructions, resources, and preparation steps for January 2–3, 2027.",
       },
       {
         property: "og:title",
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/next-steps")({
       },
       {
         property: "og:description",
-        content: "Everything you need to prepare for August 29–30.",
+        content: "Everything you need to prepare for January 2–3, 2027.",
       },
     ],
     links: [{ rel: "canonical", href: "/next-steps" }],

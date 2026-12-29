@@ -176,21 +176,24 @@ describe("landing offer copy rules", () => {
     const video = page.indexOf("<SummitSalesVideo"), bundle = page.indexOf("<FullSummitOffer"), end = page.indexOf("<InnerCityOffer");
     assert.ok(video > -1 && bundle > video && end > bundle);
   });
-  it("names the end offer Inner City only, dates Summit #2 as January 2027 only, and mentions no VIP day", () => {
+  it("names the end offer Inner City only, dates Summit #2 as the weekend of January 2–3, 2027, and mentions no VIP day", () => {
     assert.ok(copy.includes("Inner City"));
     assert.equal(/Q1/i.test(copy) || /Q1 Accelerator/i.test(page), false);
-    assert.equal(/January\s+(?!2027\b)\d/.test(copy) || /Jan\.?\s+\d/.test(copy) || /\b\d{1,2}(st|nd|rd|th)\b/.test(copy), false);
+    // Spin, Dec 28: Summit #2 is the weekend of January 2–3, 2027; no other day is published.
+    assert.ok(copy.includes("January 2–3, 2027"));
+    assert.equal(copy.replace(/January 2–3, 2027/g, "").match(/January\s+(?!2027\b)\d|Jan\.?\s+\d|\b\d{1,2}(st|nd|rd|th)\b/), null);
     assert.equal(/third day|day 3|day three/i.test(copy), false);
     assert.ok(copy.includes("January 2027"));
     assert.equal(/\bVIP\b/.test(copy), false);
   });
   it("makes the two-Summit bundle clear and makes no income claims", () => {
     for (const phrase of [
-      "The $197 Full Summit includes Summit #1 and a ticket to Summit #2",
+      "The $197 Full Summit includes Summit #1 and a ticket to Summit #2, two public days",
       "September, all five days, watchable now",
-      "two public days in January 2027",
+      "two public days on the\n          weekend of January 2–3, 2027",
+      "the weekend of January 2–3, 2027",
       "Five days plus two days",
-      "seven days of action, especially updated action January 2027",
+      "seven days of action, especially\n          updated action January 2027",
       "before the new year",
     ])
       assert.ok(copy.includes(phrase), phrase);
@@ -199,5 +202,14 @@ describe("landing offer copy rules", () => {
   it("speaks as we/us, never solo I", () => {
     const text = copy.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
     assert.equal(/(^|[\s>"'])(I|I'm|I’m|I'll|my|me)\b/.test(text), false);
+  });
+  it("carries January, never August, in the public metadata", () => {
+    const meta = readFileSync("src/lib/site-meta.ts", "utf8");
+    assert.equal(/August|Aug\b/.test(meta) || /August|Aug\b/.test(page), false);
+    assert.ok(meta.includes("January 2–3, 2027") && page.includes('startDate: "2027-01-02"'));
+    for (const route of ["src/routes/checkout.tsx", "src/routes/next-steps.tsx", "src/routes/reserve/index.tsx"]) {
+      const head = readFileSync(route, "utf8").split("component:")[0];
+      assert.equal(/August|Aug\b/.test(head), false, route);
+    }
   });
 });

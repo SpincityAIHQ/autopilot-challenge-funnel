@@ -1,10 +1,10 @@
 export const FALLBACK_SITE_URL = "https://aiautopilotsummit.com";
-export const SOCIAL_IMAGE_PATH = "/og-ai-autopilot-summit.png";
+export const SOCIAL_IMAGE_PATH = "/og-ai-autopilot-summit-2027.png";
 export const SUMMIT_TITLE = "AI AutoPilot | Free Webinar, Summit & Learning";
 export const SUMMIT_DESCRIPTION =
   "Learn to build an accountable AI team around your business. Start with the free webinar, apply the lessons and explore the AI AutoPilot Summit recordings.";
 export const SOCIAL_IMAGE_ALT =
-  "SpinCityHQ and NuAmenti present the AI AutoPilot 2-Day Summit, live online August 29–30, 2026.";
+  "SpinCityHQ and NuAmenti present AI AutoPilot Summit #2, live online January 2–3, 2027.";
 
 type ImportMetaWithEnv = ImportMeta & {
   env?: Record<string, string | undefined>;
