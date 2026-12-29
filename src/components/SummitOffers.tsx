@@ -170,7 +170,7 @@ export function FullSummitOffer() {
           <span className="summit-offer-amount">$197</span>
           <span className="summit-offer-terms">one-time · both Summits</span>
         </div>
-        <PaddleCheckoutButton offer="full_summit" label="Get the Full Summit" />
+        <PaddleCheckoutButton offer="full_summit" label="Buy Full Summit · $197 →" />
         <p className="academy-muted summit-offer-fine">
           Secure checkout by Paddle. Your Summit #1 access opens after payment. Create your account
           with the same email you use at checkout.
@@ -194,7 +194,7 @@ export function InnerCityOffer() {
           <span className="summit-offer-amount">$11,000</span>
           <span className="summit-offer-terms">one-time</span>
         </div>
-        <PaddleCheckoutButton offer="inner_city" label="Join Inner City" />
+        <PaddleCheckoutButton offer="inner_city" label="Buy Inner City · $11,000 →" />
         <p className="academy-muted summit-offer-fine">
           Secure checkout by Paddle. After payment, our team welcomes you into Inner City using the email
           you use at checkout.

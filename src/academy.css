@@ -2799,3 +2799,9 @@ button.academy-vault-item:hover {
     padding: 20px 16px 0;
   }
 }
+.landing-headline.academy-hero.academy-hero-stacked {
+  padding-bottom: 8px;
+}
+.landing-headline + div .summit-vsl {
+  padding-top: 16px;
+}

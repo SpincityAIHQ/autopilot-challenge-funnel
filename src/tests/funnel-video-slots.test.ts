@@ -50,7 +50,8 @@ describe("mobile funnel video slots", () => {
 
   it("adds a funnel video slot to every paid funnel page", () => {
     for (const route of ROUTES) {
-      expect(route).toContain("FunnelVideoSlot");
+      // The landing page carries the Summit sales video slot (SummitSalesVideo) instead.
+      expect(route.includes("FunnelVideoSlot") || (route === LANDING && route.includes("<SummitSalesVideo"))).toBe(true);
     }
   });
 

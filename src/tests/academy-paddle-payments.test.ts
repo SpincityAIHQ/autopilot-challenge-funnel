@@ -172,9 +172,14 @@ describe("Paddle configuration and readback", () => {
 describe("landing offer copy rules", () => {
   const copy = readFileSync("src/components/SummitOffers.tsx", "utf8");
   const page = readFileSync("src/routes/index.tsx", "utf8");
-  it("places the video slot, Free Training, the Full Summit block and the Inner City end offer on the landing page", () => {
-    const video = page.indexOf("<SummitSalesVideo"), free = page.indexOf("<FreeTrainingEvent"), bundle = page.indexOf("<FullSummitOffer"), end = page.indexOf("<InnerCityOffer");
-    assert.ok(video > -1 && free > video && bundle > free && end > bundle);
+  it("shows new visitors only the headline, the video and the sign-up, and offers only once signed in", () => {
+    const headline = page.indexOf("<h1>"), video = page.indexOf("<SummitSalesVideo"), free = page.indexOf("<FreeTrainingEvent"), gate = page.indexOf("{signedIn ?"), bundle = page.indexOf("<FullSummitOffer"), end = page.indexOf("<InnerCityOffer");
+    assert.ok(headline > -1 && video > headline && free > video && gate > free && bundle > gate && end > bundle);
+    for (const gone of ["academy-lead", "Meet Thoth", "Your progress, your choices", "Already with us?", "FunnelVideoSlot"])
+      assert.equal(page.includes(gone), false, gone);
+  });
+  it("uses one plain buy button per offer, like the book", () => {
+    assert.ok(copy.includes('label="Buy Full Summit · $197 →"') && copy.includes('label="Buy Inner City · $11,000 →"'));
   });
   it("frames Free Training as free, on Sunday, January 3, 2027, through the free account, before Summit #2", () => {
     for (const phrase of ["Free Training · Sunday, January 3, 2027", "free to attend", "front door to Summit #2 the following weekend, January 9–10, 2027", "Entry is through your free account", 'academyJoinHref("/class")'])
