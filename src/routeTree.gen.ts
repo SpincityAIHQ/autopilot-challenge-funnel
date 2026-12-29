@@ -73,13 +73,13 @@ import { Route as ApiPublicAdminSkoolMembershipRouteImport } from './routes/api/
 import { Route as ApiPublicAdminSummitAuditRouteImport } from './routes/api/public/admin/summit-audit'
 import { Route as ApiPublicAdminSummitLeadsRouteImport } from './routes/api/public/admin/summit-leads'
 import { Route as ApiPublicCheckoutTierRouteImport } from './routes/api/public/checkout/$tier'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicResourcesEntitlementSummaryRouteImport } from './routes/api/public/resources/entitlement-summary'
 import { Route as ApiPublicResourcesExchangeRouteImport } from './routes/api/public/resources/exchange'
 import { Route as ApiPublicResourcesLogoutRouteImport } from './routes/api/public/resources/logout'
 import { Route as ApiPublicResourcesReadRouteImport } from './routes/api/public/resources/read'
 import { Route as ApiPublicWebhooksCommasRouteImport } from './routes/api/public/webhooks/commas'
 import { Route as ApiPublicWebhooksGhlPaymentRouteImport } from './routes/api/public/webhooks/ghl-payment'
-import { Route as ApiPublicWebhooksPaddleRouteImport } from './routes/api/public/webhooks/paddle'
 import { Route as ApiPublicWebhooksShopifyRouteImport } from './routes/api/public/webhooks/shopify'
 import { Route as ApiPublicWebhooksSkoolRouteImport } from './routes/api/public/webhooks/skool'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -419,6 +419,12 @@ const ApiPublicCheckoutTierRoute = ApiPublicCheckoutTierRouteImport.update({
   path: '/api/public/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicResourcesEntitlementSummaryRoute =
   ApiPublicResourcesEntitlementSummaryRouteImport.update({
     id: '/api/public/resources/entitlement-summary',
@@ -453,11 +459,6 @@ const ApiPublicWebhooksGhlPaymentRoute =
     path: '/api/public/webhooks/ghl-payment',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicWebhooksPaddleRoute = ApiPublicWebhooksPaddleRouteImport.update({
-  id: '/api/public/webhooks/paddle',
-  path: '/api/public/webhooks/paddle',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicWebhooksShopifyRoute =
   ApiPublicWebhooksShopifyRouteImport.update({
     id: '/api/public/webhooks/shopify',
@@ -551,13 +552,13 @@ export interface FileRoutesByFullPath {
   '/api/public/admin/summit-audit': typeof ApiPublicAdminSummitAuditRoute
   '/api/public/admin/summit-leads': typeof ApiPublicAdminSummitLeadsRoute
   '/api/public/checkout/$tier': typeof ApiPublicCheckoutTierRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/resources/entitlement-summary': typeof ApiPublicResourcesEntitlementSummaryRoute
   '/api/public/resources/exchange': typeof ApiPublicResourcesExchangeRoute
   '/api/public/resources/logout': typeof ApiPublicResourcesLogoutRoute
   '/api/public/resources/read': typeof ApiPublicResourcesReadRoute
   '/api/public/webhooks/commas': typeof ApiPublicWebhooksCommasRoute
   '/api/public/webhooks/ghl-payment': typeof ApiPublicWebhooksGhlPaymentRoute
-  '/api/public/webhooks/paddle': typeof ApiPublicWebhooksPaddleRoute
   '/api/public/webhooks/shopify': typeof ApiPublicWebhooksShopifyRoute
   '/api/public/webhooks/skool': typeof ApiPublicWebhooksSkoolRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -629,13 +630,13 @@ export interface FileRoutesByTo {
   '/api/public/admin/summit-audit': typeof ApiPublicAdminSummitAuditRoute
   '/api/public/admin/summit-leads': typeof ApiPublicAdminSummitLeadsRoute
   '/api/public/checkout/$tier': typeof ApiPublicCheckoutTierRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/resources/entitlement-summary': typeof ApiPublicResourcesEntitlementSummaryRoute
   '/api/public/resources/exchange': typeof ApiPublicResourcesExchangeRoute
   '/api/public/resources/logout': typeof ApiPublicResourcesLogoutRoute
   '/api/public/resources/read': typeof ApiPublicResourcesReadRoute
   '/api/public/webhooks/commas': typeof ApiPublicWebhooksCommasRoute
   '/api/public/webhooks/ghl-payment': typeof ApiPublicWebhooksGhlPaymentRoute
-  '/api/public/webhooks/paddle': typeof ApiPublicWebhooksPaddleRoute
   '/api/public/webhooks/shopify': typeof ApiPublicWebhooksShopifyRoute
   '/api/public/webhooks/skool': typeof ApiPublicWebhooksSkoolRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -708,13 +709,13 @@ export interface FileRoutesById {
   '/api/public/admin/summit-audit': typeof ApiPublicAdminSummitAuditRoute
   '/api/public/admin/summit-leads': typeof ApiPublicAdminSummitLeadsRoute
   '/api/public/checkout/$tier': typeof ApiPublicCheckoutTierRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/resources/entitlement-summary': typeof ApiPublicResourcesEntitlementSummaryRoute
   '/api/public/resources/exchange': typeof ApiPublicResourcesExchangeRoute
   '/api/public/resources/logout': typeof ApiPublicResourcesLogoutRoute
   '/api/public/resources/read': typeof ApiPublicResourcesReadRoute
   '/api/public/webhooks/commas': typeof ApiPublicWebhooksCommasRoute
   '/api/public/webhooks/ghl-payment': typeof ApiPublicWebhooksGhlPaymentRoute
-  '/api/public/webhooks/paddle': typeof ApiPublicWebhooksPaddleRoute
   '/api/public/webhooks/shopify': typeof ApiPublicWebhooksShopifyRoute
   '/api/public/webhooks/skool': typeof ApiPublicWebhooksSkoolRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -788,13 +789,13 @@ export interface FileRouteTypes {
     | '/api/public/admin/summit-audit'
     | '/api/public/admin/summit-leads'
     | '/api/public/checkout/$tier'
+    | '/api/public/payments/webhook'
     | '/api/public/resources/entitlement-summary'
     | '/api/public/resources/exchange'
     | '/api/public/resources/logout'
     | '/api/public/resources/read'
     | '/api/public/webhooks/commas'
     | '/api/public/webhooks/ghl-payment'
-    | '/api/public/webhooks/paddle'
     | '/api/public/webhooks/shopify'
     | '/api/public/webhooks/skool'
     | '/lovable/email/auth/preview'
@@ -866,13 +867,13 @@ export interface FileRouteTypes {
     | '/api/public/admin/summit-audit'
     | '/api/public/admin/summit-leads'
     | '/api/public/checkout/$tier'
+    | '/api/public/payments/webhook'
     | '/api/public/resources/entitlement-summary'
     | '/api/public/resources/exchange'
     | '/api/public/resources/logout'
     | '/api/public/resources/read'
     | '/api/public/webhooks/commas'
     | '/api/public/webhooks/ghl-payment'
-    | '/api/public/webhooks/paddle'
     | '/api/public/webhooks/shopify'
     | '/api/public/webhooks/skool'
     | '/lovable/email/auth/preview'
@@ -944,13 +945,13 @@ export interface FileRouteTypes {
     | '/api/public/admin/summit-audit'
     | '/api/public/admin/summit-leads'
     | '/api/public/checkout/$tier'
+    | '/api/public/payments/webhook'
     | '/api/public/resources/entitlement-summary'
     | '/api/public/resources/exchange'
     | '/api/public/resources/logout'
     | '/api/public/resources/read'
     | '/api/public/webhooks/commas'
     | '/api/public/webhooks/ghl-payment'
-    | '/api/public/webhooks/paddle'
     | '/api/public/webhooks/shopify'
     | '/api/public/webhooks/skool'
     | '/lovable/email/auth/preview'
@@ -1022,13 +1023,13 @@ export interface RootRouteChildren {
   ApiPublicAdminSummitAuditRoute: typeof ApiPublicAdminSummitAuditRoute
   ApiPublicAdminSummitLeadsRoute: typeof ApiPublicAdminSummitLeadsRoute
   ApiPublicCheckoutTierRoute: typeof ApiPublicCheckoutTierRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicResourcesEntitlementSummaryRoute: typeof ApiPublicResourcesEntitlementSummaryRoute
   ApiPublicResourcesExchangeRoute: typeof ApiPublicResourcesExchangeRoute
   ApiPublicResourcesLogoutRoute: typeof ApiPublicResourcesLogoutRoute
   ApiPublicResourcesReadRoute: typeof ApiPublicResourcesReadRoute
   ApiPublicWebhooksCommasRoute: typeof ApiPublicWebhooksCommasRoute
   ApiPublicWebhooksGhlPaymentRoute: typeof ApiPublicWebhooksGhlPaymentRoute
-  ApiPublicWebhooksPaddleRoute: typeof ApiPublicWebhooksPaddleRoute
   ApiPublicWebhooksShopifyRoute: typeof ApiPublicWebhooksShopifyRoute
   ApiPublicWebhooksSkoolRoute: typeof ApiPublicWebhooksSkoolRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1486,6 +1487,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/resources/entitlement-summary': {
       id: '/api/public/resources/entitlement-summary'
       path: '/api/public/resources/entitlement-summary'
@@ -1526,13 +1534,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/webhooks/ghl-payment'
       fullPath: '/api/public/webhooks/ghl-payment'
       preLoaderRoute: typeof ApiPublicWebhooksGhlPaymentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/webhooks/paddle': {
-      id: '/api/public/webhooks/paddle'
-      path: '/api/public/webhooks/paddle'
-      fullPath: '/api/public/webhooks/paddle'
-      preLoaderRoute: typeof ApiPublicWebhooksPaddleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/webhooks/shopify': {
@@ -1650,6 +1651,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdminSummitAuditRoute: ApiPublicAdminSummitAuditRoute,
   ApiPublicAdminSummitLeadsRoute: ApiPublicAdminSummitLeadsRoute,
   ApiPublicCheckoutTierRoute: ApiPublicCheckoutTierRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicResourcesEntitlementSummaryRoute:
     ApiPublicResourcesEntitlementSummaryRoute,
   ApiPublicResourcesExchangeRoute: ApiPublicResourcesExchangeRoute,
@@ -1657,7 +1659,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResourcesReadRoute: ApiPublicResourcesReadRoute,
   ApiPublicWebhooksCommasRoute: ApiPublicWebhooksCommasRoute,
   ApiPublicWebhooksGhlPaymentRoute: ApiPublicWebhooksGhlPaymentRoute,
-  ApiPublicWebhooksPaddleRoute: ApiPublicWebhooksPaddleRoute,
   ApiPublicWebhooksShopifyRoute: ApiPublicWebhooksShopifyRoute,
   ApiPublicWebhooksSkoolRoute: ApiPublicWebhooksSkoolRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
