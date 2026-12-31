@@ -5,14 +5,8 @@ import { TEMPLATES } from './registry'
 
 // Server-only: reads LOVABLE_API_KEY. Never import from client components.
 
-// Configuration baked in at scaffold time
-const SITE_NAME = "AI AutoPilot Summit"
-// SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
-// It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
-const SENDER_DOMAIN = "notify.nuamenti.com"
-// FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
-// Can be the root domain when display_from_root is enabled — this is cosmetic only.
-const FROM_DOMAIN = "notify.nuamenti.com"
+// The Summit's own sender identity lives in one place.
+import { EMAIL_FROM, SENDER_DOMAIN } from './sender'
 
 export type SendTemplateEmailResult =
   | { sent: true }
@@ -99,7 +93,7 @@ export async function sendTemplateEmail(
     await sendLovableEmail(
       {
         to: recipient,
-        from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+        from: EMAIL_FROM,
         sender_domain: SENDER_DOMAIN,
         subject,
         html,

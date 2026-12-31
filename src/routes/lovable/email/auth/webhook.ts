@@ -8,12 +8,10 @@ import { RecoveryEmail } from '@/lib/email-templates/recovery'
 import { EmailChangeEmail } from '@/lib/email-templates/email-change'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 import { buildJoinVerificationUrl } from '@/lib/email-templates/auth-callback'
+// The Summit's own sender identity (see sender.ts).
+import { EMAIL_FROM, SENDER_DOMAIN, SITE_NAME } from '@/lib/email-templates/sender'
 
 // Configuration
-const SITE_NAME = "AI AutoPilot Summit"
-const SENDER_DOMAIN = "notify.nuamenti.com"
-// Sender stays on the verified notify.nuamenti.com domain.
-const FROM_DOMAIN = "notify.nuamenti.com"
 const SITE_URL = "https://aiautopilotsummit.com"
 
 // The SDK handler owns verification, dispatch, and retry semantics; this file
@@ -24,7 +22,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
       POST: ({ request }) => {
         const handler = createAuthEmailHandler({
           apiKey: process.env['LOVABLE_API_KEY']!,
-          from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+          from: EMAIL_FROM,
           senderDomain: SENDER_DOMAIN,
           sendUrl: process.env['LOVABLE_SEND_URL'],
           emails: {

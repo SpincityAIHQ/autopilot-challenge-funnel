@@ -41,6 +41,7 @@ import { Route as VaultRouteImport } from './routes/vault'
 import { Route as VaultWelcomeRouteImport } from './routes/vault-welcome'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminEmailTestRouteImport } from './routes/admin.email-test'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as AdminMembersRouteImport } from './routes/admin.members'
 import { Route as AdminOwnerLoginRouteImport } from './routes/admin.owner-login'
@@ -245,6 +246,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AdminAuditRoute = AdminAuditRouteImport.update({
   id: '/admin/audit',
   path: '/admin/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEmailTestRoute = AdminEmailTestRouteImport.update({
+  id: '/admin/email-test',
+  path: '/admin/email-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLeadsRoute = AdminLeadsRouteImport.update({
@@ -519,6 +525,7 @@ export interface FileRoutesByFullPath {
   '/vault-welcome': typeof VaultWelcomeRoute
   '/welcome': typeof WelcomeRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/email-test': typeof AdminEmailTestRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/owner-login': typeof AdminOwnerLoginRoute
@@ -597,6 +604,7 @@ export interface FileRoutesByTo {
   '/vault-welcome': typeof VaultWelcomeRoute
   '/welcome': typeof WelcomeRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/email-test': typeof AdminEmailTestRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/owner-login': typeof AdminOwnerLoginRoute
@@ -676,6 +684,7 @@ export interface FileRoutesById {
   '/vault-welcome': typeof VaultWelcomeRoute
   '/welcome': typeof WelcomeRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/email-test': typeof AdminEmailTestRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/owner-login': typeof AdminOwnerLoginRoute
@@ -756,6 +765,7 @@ export interface FileRouteTypes {
     | '/vault-welcome'
     | '/welcome'
     | '/admin/audit'
+    | '/admin/email-test'
     | '/admin/leads'
     | '/admin/members'
     | '/admin/owner-login'
@@ -834,6 +844,7 @@ export interface FileRouteTypes {
     | '/vault-welcome'
     | '/welcome'
     | '/admin/audit'
+    | '/admin/email-test'
     | '/admin/leads'
     | '/admin/members'
     | '/admin/owner-login'
@@ -912,6 +923,7 @@ export interface FileRouteTypes {
     | '/vault-welcome'
     | '/welcome'
     | '/admin/audit'
+    | '/admin/email-test'
     | '/admin/leads'
     | '/admin/members'
     | '/admin/owner-login'
@@ -991,6 +1003,7 @@ export interface RootRouteChildren {
   VaultWelcomeRoute: typeof VaultWelcomeRoute
   WelcomeRoute: typeof WelcomeRoute
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminEmailTestRoute: typeof AdminEmailTestRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
   AdminMembersRoute: typeof AdminMembersRoute
   AdminOwnerLoginRoute: typeof AdminOwnerLoginRoute
@@ -1260,6 +1273,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/audit'
       fullPath: '/admin/audit'
       preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/email-test': {
+      id: '/admin/email-test'
+      path: '/admin/email-test'
+      fullPath: '/admin/email-test'
+      preLoaderRoute: typeof AdminEmailTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/leads': {
@@ -1618,6 +1638,7 @@ const rootRouteChildren: RootRouteChildren = {
   VaultWelcomeRoute: VaultWelcomeRoute,
   WelcomeRoute: WelcomeRoute,
   AdminAuditRoute: AdminAuditRoute,
+  AdminEmailTestRoute: AdminEmailTestRoute,
   AdminLeadsRoute: AdminLeadsRoute,
   AdminMembersRoute: AdminMembersRoute,
   AdminOwnerLoginRoute: AdminOwnerLoginRoute,
