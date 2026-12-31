@@ -73,6 +73,7 @@ import { Route as ApiPublicAdminSkoolMembershipRouteImport } from './routes/api/
 import { Route as ApiPublicAdminSummitAuditRouteImport } from './routes/api/public/admin/summit-audit'
 import { Route as ApiPublicAdminSummitLeadsRouteImport } from './routes/api/public/admin/summit-leads'
 import { Route as ApiPublicCheckoutTierRouteImport } from './routes/api/public/checkout/$tier'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicResourcesEntitlementSummaryRouteImport } from './routes/api/public/resources/entitlement-summary'
 import { Route as ApiPublicResourcesExchangeRouteImport } from './routes/api/public/resources/exchange'
 import { Route as ApiPublicResourcesLogoutRouteImport } from './routes/api/public/resources/logout'
@@ -419,6 +420,12 @@ const ApiPublicCheckoutTierRoute = ApiPublicCheckoutTierRouteImport.update({
   path: '/api/public/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicResourcesEntitlementSummaryRoute =
   ApiPublicResourcesEntitlementSummaryRouteImport.update({
     id: '/api/public/resources/entitlement-summary',
@@ -551,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/api/public/admin/summit-audit': typeof ApiPublicAdminSummitAuditRoute
   '/api/public/admin/summit-leads': typeof ApiPublicAdminSummitLeadsRoute
   '/api/public/checkout/$tier': typeof ApiPublicCheckoutTierRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/resources/entitlement-summary': typeof ApiPublicResourcesEntitlementSummaryRoute
   '/api/public/resources/exchange': typeof ApiPublicResourcesExchangeRoute
   '/api/public/resources/logout': typeof ApiPublicResourcesLogoutRoute
@@ -629,6 +637,7 @@ export interface FileRoutesByTo {
   '/api/public/admin/summit-audit': typeof ApiPublicAdminSummitAuditRoute
   '/api/public/admin/summit-leads': typeof ApiPublicAdminSummitLeadsRoute
   '/api/public/checkout/$tier': typeof ApiPublicCheckoutTierRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/resources/entitlement-summary': typeof ApiPublicResourcesEntitlementSummaryRoute
   '/api/public/resources/exchange': typeof ApiPublicResourcesExchangeRoute
   '/api/public/resources/logout': typeof ApiPublicResourcesLogoutRoute
@@ -708,6 +717,7 @@ export interface FileRoutesById {
   '/api/public/admin/summit-audit': typeof ApiPublicAdminSummitAuditRoute
   '/api/public/admin/summit-leads': typeof ApiPublicAdminSummitLeadsRoute
   '/api/public/checkout/$tier': typeof ApiPublicCheckoutTierRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/resources/entitlement-summary': typeof ApiPublicResourcesEntitlementSummaryRoute
   '/api/public/resources/exchange': typeof ApiPublicResourcesExchangeRoute
   '/api/public/resources/logout': typeof ApiPublicResourcesLogoutRoute
@@ -788,6 +798,7 @@ export interface FileRouteTypes {
     | '/api/public/admin/summit-audit'
     | '/api/public/admin/summit-leads'
     | '/api/public/checkout/$tier'
+    | '/api/public/payments/webhook'
     | '/api/public/resources/entitlement-summary'
     | '/api/public/resources/exchange'
     | '/api/public/resources/logout'
@@ -866,6 +877,7 @@ export interface FileRouteTypes {
     | '/api/public/admin/summit-audit'
     | '/api/public/admin/summit-leads'
     | '/api/public/checkout/$tier'
+    | '/api/public/payments/webhook'
     | '/api/public/resources/entitlement-summary'
     | '/api/public/resources/exchange'
     | '/api/public/resources/logout'
@@ -944,6 +956,7 @@ export interface FileRouteTypes {
     | '/api/public/admin/summit-audit'
     | '/api/public/admin/summit-leads'
     | '/api/public/checkout/$tier'
+    | '/api/public/payments/webhook'
     | '/api/public/resources/entitlement-summary'
     | '/api/public/resources/exchange'
     | '/api/public/resources/logout'
@@ -1022,6 +1035,7 @@ export interface RootRouteChildren {
   ApiPublicAdminSummitAuditRoute: typeof ApiPublicAdminSummitAuditRoute
   ApiPublicAdminSummitLeadsRoute: typeof ApiPublicAdminSummitLeadsRoute
   ApiPublicCheckoutTierRoute: typeof ApiPublicCheckoutTierRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicResourcesEntitlementSummaryRoute: typeof ApiPublicResourcesEntitlementSummaryRoute
   ApiPublicResourcesExchangeRoute: typeof ApiPublicResourcesExchangeRoute
   ApiPublicResourcesLogoutRoute: typeof ApiPublicResourcesLogoutRoute
@@ -1486,6 +1500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/resources/entitlement-summary': {
       id: '/api/public/resources/entitlement-summary'
       path: '/api/public/resources/entitlement-summary'
@@ -1650,6 +1671,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdminSummitAuditRoute: ApiPublicAdminSummitAuditRoute,
   ApiPublicAdminSummitLeadsRoute: ApiPublicAdminSummitLeadsRoute,
   ApiPublicCheckoutTierRoute: ApiPublicCheckoutTierRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicResourcesEntitlementSummaryRoute:
     ApiPublicResourcesEntitlementSummaryRoute,
   ApiPublicResourcesExchangeRoute: ApiPublicResourcesExchangeRoute,

@@ -12,16 +12,19 @@ import {
 import { PADDLE_OFFERS, paddleOffer } from "../lib/paddle-offers";
 
 // Synthetic fixtures only: these identifiers do not configure live customers or transactions.
-const FULL = "pri_01mawm8xca49b0tghxbwvmkf9j";
-const INNER = "pri_01mawmsa27a4nbaq2pxkg03bry";
+const FULL = "full_summit";
+const INNER = "inner_city";
 const TXN = "txn_01testfixture0000000000aa";
 const secret = "synthetic-paddle-secret-0123456789";
+const GATEWAY = "https://connector-gateway.lovable.dev/paddle";
 const env = {
-  ACADEMY_PADDLE_PAYMENTS_ENABLED: "true",
-  PADDLE_API_KEY: "pdl_live_apikey_synthetic_fixture_000",
-  PADDLE_WEBHOOK_SECRET: secret,
+  PADDLE_LIVE_API_KEY: "pdl_live_apikey_synthetic_fixture_000",
+  PADDLE_SANDBOX_API_KEY: "pdl_sandbox_apikey_synthetic_fixture_0",
+  PAYMENTS_LIVE_WEBHOOK_SECRET: secret,
+  PAYMENTS_SANDBOX_WEBHOOK_SECRET: "synthetic-sandbox-secret-0123456789",
+  LOVABLE_API_KEY: "lovable-synthetic-project-key-0000",
 };
-const production = { environment: "production" };
+const production = { environment: "live" as const };
 
 function transaction(priceId = FULL, amount = "19700") {
   return {
@@ -32,7 +35,14 @@ function transaction(priceId = FULL, amount = "19700") {
     currency_code: "USD",
     subscription_id: null,
     updated_at: "2026-12-28T10:00:00Z",
-    items: [{ quantity: 1, price: { id: priceId, unit_price: { amount, currency_code: "USD" } } }],
+    items: [{
+      quantity: 1,
+      price: {
+        id: "pri_01synthetic000000000000000",
+        import_meta: { external_id: priceId },
+        unit_price: { amount, currency_code: "USD" },
+      },
+    }],
     details: { totals: { grand_total: amount }, adjusted_totals: { grand_total: amount } },
   };
 }
@@ -93,10 +103,10 @@ describe("verified Paddle payment eligibility", () => {
     assert.equal(evaluatePaddleTransaction(tx, production).lines[0].active, true);
   });
   for (const [label, change] of Object.entries({
-    "sandbox environment": (_t: any): any => "sandbox",
+    "test environment": (_t: any): any => "sandbox",
     "unpaid transaction": (t: any): any => (t.status = "billed"),
     "cancelled transaction": (t: any): any => (t.status = "canceled"),
-    "unknown price": (t: any): any => (t.items[0].price.id = "pri_01someotherprice000000000"),
+    "unknown price": (t: any): any => (t.items[0].price.import_meta.external_id = "some_other_offer"),
     "two units": (t: any): any => (t.items[0].quantity = 2),
     "changed unit price": (t: any): any => (t.items[0].price.unit_price.amount = "100"),
     "other currency": (t: any): any => (t.currency_code = "EUR"),
@@ -109,7 +119,7 @@ describe("verified Paddle payment eligibility", () => {
   })) {
     it(`does not grant for ${label}`, () => {
       const tx = transaction();
-      const environment = change(tx) === "sandbox" ? "sandbox" : "production";
+      const environment = change(tx) === "sandbox" ? "sandbox" : "live";
       const result = evaluatePaddleTransaction(tx, { environment });
       assert.equal(result.lines.some((l) => l.active), false);
       assert.equal(result.needsReview, true);
@@ -143,29 +153,31 @@ describe("Paddle notifications", () => {
   });
 });
 
-describe("Paddle configuration and readback", () => {
-  it("stays off until explicitly enabled and fully configured", () => {
-    assert.throws(() => paddlePaymentConfiguration({}), /NOT_ENABLED/);
-    assert.throws(() => paddlePaymentConfiguration({ ...env, PADDLE_WEBHOOK_SECRET: "" }), /NOT_CONFIGURED/);
-    assert.throws(() => paddlePaymentConfiguration({ ...env, PADDLE_ENVIRONMENT: "staging" }), /NOT_CONFIGURED/);
-    assert.equal(paddlePaymentConfiguration(env).apiBase, "https://api.paddle.com");
+describe("payment configuration and readback", () => {
+  it("fails closed when an environment is not fully configured", () => {
+    assert.throws(() => paddlePaymentConfiguration("live", {}), /NOT_CONFIGURED/);
+    assert.throws(() => paddlePaymentConfiguration("live", { ...env, PAYMENTS_LIVE_WEBHOOK_SECRET: "" }), /NOT_CONFIGURED/);
+    assert.throws(() => paddlePaymentConfiguration("sandbox", { ...env, PADDLE_SANDBOX_API_KEY: "" }), /NOT_CONFIGURED/);
+    assert.equal(paddlePaymentConfiguration("live", env).apiBase, GATEWAY);
   });
-  it("reads the transaction with the customer from Paddle's API and evaluates it", async () => {
+  it("reads the transaction with the customer through the gateway and evaluates it", async () => {
     let requested = "";
     const fake = (async (url: string, init: RequestInit) => {
       requested = url;
-      assert.equal((init.headers as Record<string, string>).Authorization, `Bearer ${env.PADDLE_API_KEY}`);
+      const headers = init.headers as Record<string, string>;
+      assert.equal(headers["X-Connection-Api-Key"], env.PADDLE_LIVE_API_KEY);
+      assert.equal(headers["Lovable-API-Key"], env.LOVABLE_API_KEY);
       return new Response(JSON.stringify({ data: transaction() }), { status: 200 });
     }) as unknown as typeof fetch;
-    const result = await createPaddlePaymentReader(env, fake).order(TXN);
-    assert.equal(requested, `https://api.paddle.com/transactions/${TXN}?include=customer`);
+    const result = await createPaddlePaymentReader("live", env, fake).order(TXN);
+    assert.equal(requested, `${GATEWAY}/transactions/${TXN}?include=customer`);
     assert.equal(result.status, "PAID");
   });
-  it("fails closed when Paddle returns another transaction or an error", async () => {
+  it("fails closed when the provider returns another transaction or an error", async () => {
     const other = (async () => new Response(JSON.stringify({ data: { ...transaction(), id: "txn_01otherfixture000000000000" } }))) as unknown as typeof fetch;
-    await assert.rejects(createPaddlePaymentReader(env, other).order(TXN), /WRONG_TRANSACTION/);
+    await assert.rejects(createPaddlePaymentReader("live", env, other).order(TXN), /WRONG_TRANSACTION/);
     const down = (async () => new Response("no", { status: 500 })) as unknown as typeof fetch;
-    await assert.rejects(createPaddlePaymentReader(env, down).order(TXN), /READBACK_UNAVAILABLE/);
+    await assert.rejects(createPaddlePaymentReader("live", env, down).order(TXN), /READBACK_UNAVAILABLE/);
   });
 });
 

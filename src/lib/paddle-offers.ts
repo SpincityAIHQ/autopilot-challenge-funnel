@@ -28,7 +28,7 @@ export const PADDLE_OFFERS: readonly PaddleOffer[] = [
   {
     id: "full_summit",
     name: "AI AutoPilot Summit — Full Summit",
-    priceId: "pri_01mawm8xca49b0tghxbwvmkf9j",
+    priceId: "full_summit",
     amountCents: 19700,
     currency: "USD",
     // "vault" is the complete Summit: both main days, both after-hours sessions and Day 3.
@@ -37,7 +37,7 @@ export const PADDLE_OFFERS: readonly PaddleOffer[] = [
   {
     id: "inner_city",
     name: "Inner City",
-    priceId: "pri_01mawmsa27a4nbaq2pxkg03bry",
+    priceId: "inner_city",
     amountCents: 1100000,
     currency: "USD",
     // Inner City is the top tier of the Masters community (Spin, Dec 25), which
