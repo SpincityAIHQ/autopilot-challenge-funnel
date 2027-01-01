@@ -180,6 +180,7 @@ function RootComponent() {
       "/join",
       "/learn",
       "/summit",
+      "/pricing",
       "/accelerator",
       "/studio",
       "/redeem",

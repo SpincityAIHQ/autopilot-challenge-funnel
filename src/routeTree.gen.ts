@@ -25,6 +25,7 @@ import { Route as LearnRouteImport } from './routes/learn'
 import { Route as MentorshipRouteImport } from './routes/mentorship'
 import { Route as NextKeynoteRouteImport } from './routes/next-keynote'
 import { Route as NextStepsRouteImport } from './routes/next-steps'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RedeemRouteImport } from './routes/redeem'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
@@ -166,6 +167,11 @@ const NextKeynoteRoute = NextKeynoteRouteImport.update({
 const NextStepsRoute = NextStepsRouteImport.update({
   id: '/next-steps',
   path: '/next-steps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -510,6 +516,7 @@ export interface FileRoutesByFullPath {
   '/mentorship': typeof MentorshipRoute
   '/next-keynote': typeof NextKeynoteRoute
   '/next-steps': typeof NextStepsRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/redeem': typeof RedeemRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -589,6 +596,7 @@ export interface FileRoutesByTo {
   '/mentorship': typeof MentorshipRoute
   '/next-keynote': typeof NextKeynoteRoute
   '/next-steps': typeof NextStepsRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/redeem': typeof RedeemRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -669,6 +677,7 @@ export interface FileRoutesById {
   '/mentorship': typeof MentorshipRoute
   '/next-keynote': typeof NextKeynoteRoute
   '/next-steps': typeof NextStepsRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/redeem': typeof RedeemRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -750,6 +759,7 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/next-keynote'
     | '/next-steps'
+    | '/pricing'
     | '/privacy'
     | '/redeem'
     | '/refund-policy'
@@ -829,6 +839,7 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/next-keynote'
     | '/next-steps'
+    | '/pricing'
     | '/privacy'
     | '/redeem'
     | '/refund-policy'
@@ -908,6 +919,7 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/next-keynote'
     | '/next-steps'
+    | '/pricing'
     | '/privacy'
     | '/redeem'
     | '/refund-policy'
@@ -988,6 +1000,7 @@ export interface RootRouteChildren {
   MentorshipRoute: typeof MentorshipRoute
   NextKeynoteRoute: typeof NextKeynoteRoute
   NextStepsRoute: typeof NextStepsRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   RedeemRoute: typeof RedeemRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
@@ -1162,6 +1175,13 @@ declare module '@tanstack/react-router' {
       path: '/next-steps'
       fullPath: '/next-steps'
       preLoaderRoute: typeof NextStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1623,6 +1643,7 @@ const rootRouteChildren: RootRouteChildren = {
   MentorshipRoute: MentorshipRoute,
   NextKeynoteRoute: NextKeynoteRoute,
   NextStepsRoute: NextStepsRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   RedeemRoute: RedeemRoute,
   RefundPolicyRoute: RefundPolicyRoute,

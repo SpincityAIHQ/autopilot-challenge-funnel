@@ -6,7 +6,7 @@ import { paddleOffer, type PaddleOfferId } from "@/lib/paddle-offers";
 import { getPaddlePriceId, hasPaddleToken, initializePaddle } from "@/lib/paddle";
 
 /**
- * Landing-page selling blocks: the sales video slot, the Full Summit bundle
+ * Selling blocks: the sales video slot, the Full Summit bundle
  * and the Inner City end offer. Checkout runs in Paddle's own overlay; this
  * page never sees card details and never grants access. Access opens only
  * after Paddle's signed notification is verified against Paddle's API.
@@ -147,6 +147,16 @@ export function InnerCityOffer() {
           Inner City is the top tier of our Masters community, where we build alongside you so you put
           your AI team to work with us, not alone.
         </p>
+        <ul className="summit-offer-list">
+          <li>
+            <strong>Inner City community</strong>
+            <span>The top tier of our Masters community.</span>
+          </li>
+          <li>
+            <strong>Build alongside us</strong>
+            <span>Put your AI team to work with our team, not alone.</span>
+          </li>
+        </ul>
         <div className="summit-offer-price">
           <span className="summit-offer-amount">$11,000</span>
           <span className="summit-offer-terms">one-time</span>

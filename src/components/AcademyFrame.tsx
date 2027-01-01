@@ -90,6 +90,7 @@ export function AcademyFrame({
         <nav aria-label="Footer">
           <a href="/#how-it-works">How NEXStep works</a>
           <a href={COMMUNITY_URL}>Free community</a>
+          <a href="/pricing">Pricing</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/refund-policy">Refunds</a>
